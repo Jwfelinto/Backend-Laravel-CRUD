@@ -137,6 +137,48 @@ class ProjectTest extends TestCase
      * @return void
      */
     #[Test]
+    public function can_filter_projects_by_client_location_and_installation_type(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $expected = Project::factory()->create();
+        Project::factory()->create();
+
+        $filters = [
+            'client' => $expected->client_id,
+            'location' => $expected->location_id,
+            'installation_type' => $expected->installation_type_id,
+        ];
+
+        foreach ($filters as $filter => $value) {
+            $this->getJson("/api/projetos?{$filter}={$value}")
+                ->assertStatus(200)
+                ->assertJsonCount(1, 'data')
+                ->assertJsonPath('data.0.id', $expected->id);
+        }
+    }
+
+    /**
+     * @return void
+     */
+    #[Test]
+    public function can_filter_projects_by_creation_date(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $expected = Project::factory()->create(['created_at' => '2024-09-10 10:00:00']);
+        Project::factory()->create(['created_at' => '2024-09-20 10:00:00']);
+
+        $this->getJson('/api/projetos?date=2024-09-10')
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $expected->id);
+    }
+
+    /**
+     * @return void
+     */
+    #[Test]
     public function project_has_a_client(): void
     {
         $client = Client::factory()->create();
