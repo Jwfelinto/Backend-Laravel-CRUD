@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\IndexRequest;
+use App\Http\Requests\ListProjectsRequest;
 use App\Http\Requests\ProjectRequest;
 use App\Http\Resources\ProjectResource;
 use App\Http\Resources\ProjectsResource;
@@ -13,22 +13,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ProjectController extends Controller
 {
-    private const FILTERS = [
-        'client',
-        'location',
-        'installation_type',
-        'tools',
-        'date',
-        'start_date',
-        'end_date',
-    ];
-
     public function __construct(private readonly ProjectService $projectService) {}
 
-    public function index(IndexRequest $request): JsonResource
+    public function index(ListProjectsRequest $request): JsonResource
     {
-        $filters = $request->only(self::FILTERS);
-        $projects = $this->projectService->getProjects($filters, $request->perPage());
+        $projects = $this->projectService->getProjects($request->filters(), $request->perPage());
 
         return ProjectsResource::collection($projects);
     }

@@ -11,9 +11,21 @@ class IndexRequest extends BaseFormRequest
 
     public const MAX_PER_PAGE = 100;
 
+    /**
+     * Rules for the listing's filters. Listings without filters keep the
+     * default, so any query parameter other than ?pagination is ignored.
+     */
     public function rules(): array
     {
         return [];
+    }
+
+    /**
+     * The validated filters that were actually given a value.
+     */
+    public function filters(): array
+    {
+        return array_filter($this->validated(), fn ($value) => $value !== null);
     }
 
     /**

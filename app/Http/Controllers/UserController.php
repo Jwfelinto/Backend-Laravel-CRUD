@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\IndexRequest;
+use App\Http\Requests\ListUsersRequest;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
@@ -14,17 +14,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class UserController extends Controller
 {
-    const FILTERS = [
-        'name',
-        'email',
-    ];
-
     public function __construct(private readonly UserService $userService) {}
 
-    public function index(IndexRequest $request): JsonResource
+    public function index(ListUsersRequest $request): JsonResource
     {
-        $filters = $request->only(self::FILTERS);
-        $users = $this->userService->getAll($filters, $request->perPage());
+        $users = $this->userService->getAll($request->filters(), $request->perPage());
 
         return UsersResource::collection($users);
     }

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\IndexRequest;
+use App\Http\Requests\ListClientsRequest;
 use App\Http\Requests\StoreClientRequest;
 use App\Http\Requests\UpdateClientRequest;
 use App\Http\Resources\ClientResource;
@@ -14,19 +14,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ClientController extends Controller
 {
-    private const FILTERS = [
-        'name',
-        'email',
-        'phone',
-        'cpf_cnpj',
-    ];
-
     public function __construct(private readonly ClientService $clientService) {}
 
-    public function index(IndexRequest $request): JsonResource
+    public function index(ListClientsRequest $request): JsonResource
     {
-        $filters = $request->only(self::FILTERS);
-        $clients = $this->clientService->getAll($filters, $request->perPage());
+        $clients = $this->clientService->getAll($request->filters(), $request->perPage());
 
         return ClientsResource::collection($clients);
     }
