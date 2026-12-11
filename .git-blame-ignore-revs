@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by git blame.
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: apply Laravel Pint to the whole codebase
+d8f03c83639724cbecb48ec8c8eb11dbddbc1537
