@@ -159,4 +159,42 @@ class UserTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    #[Test]
+    public function cannot_register_without_required_fields(): void
+    {
+        $this->postJson(route('register'), [])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['name', 'email', 'password']);
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    #[Test]
+    public function cannot_register_with_a_taken_email_or_a_short_password(): void
+    {
+        $existing = User::factory()->create();
+
+        $this->postJson(route('register'), [
+            'name' => 'John Doe',
+            'email' => $existing->email,
+            'password' => 'short',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['email', 'password']);
+
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    #[Test]
+    public function registration_never_returns_the_password(): void
+    {
+        $this->postJson(route('register'), [
+            'name' => 'John Doe',
+            'email' => 'john@example.com',
+            'password' => 'a-long-enough-password',
+        ])
+            ->assertStatus(201)
+            ->assertJsonMissingPath('data.password');
+    }
 }
