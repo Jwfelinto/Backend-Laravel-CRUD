@@ -14,15 +14,17 @@ class UserTest extends TestCase
     use RefreshDatabase;
 
     #[Test]
-    public function can_create_a_user()
+    public function admin_can_create_a_user()
     {
+        Sanctum::actingAs(User::factory()->admin()->create());
+
         $userData = [
             'name' => 'John Doe',
             'email' => 'john@example.com',
             'password' => Hash::make('@77SolarEnergy'),
         ];
 
-        $response = $this->postJson(route('register'), $userData);
+        $response = $this->postJson(route('user.store'), $userData);
 
         $response->assertStatus(201)
             ->assertJsonFragment(['name' => 'John Doe', 'email' => 'john@example.com']);
@@ -161,21 +163,24 @@ class UserTest extends TestCase
     }
 
     #[Test]
-    public function cannot_register_without_required_fields(): void
+    public function cannot_create_a_user_without_required_fields(): void
     {
-        $this->postJson(route('register'), [])
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->postJson(route('user.store'), [])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['name', 'email', 'password']);
 
-        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('users', 1);
     }
 
     #[Test]
-    public function cannot_register_with_a_taken_email_or_a_short_password(): void
+    public function cannot_create_a_user_with_a_taken_email_or_a_short_password(): void
     {
+        Sanctum::actingAs(User::factory()->admin()->create());
         $existing = User::factory()->create();
 
-        $this->postJson(route('register'), [
+        $this->postJson(route('user.store'), [
             'name' => 'John Doe',
             'email' => $existing->email,
             'password' => 'short',
@@ -183,18 +188,49 @@ class UserTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors(['email', 'password']);
 
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('users', 2);
     }
 
     #[Test]
-    public function registration_never_returns_the_password(): void
+    public function creating_a_user_never_returns_the_password(): void
     {
-        $this->postJson(route('register'), [
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->postJson(route('user.store'), [
             'name' => 'John Doe',
             'email' => 'john@example.com',
             'password' => 'a-long-enough-password',
         ])
             ->assertStatus(201)
             ->assertJsonMissingPath('data.password');
+    }
+
+    #[Test]
+    public function regular_users_cannot_create_users(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->postJson(route('user.store'), [
+            'name' => 'John Doe',
+            'email' => 'john@example.com',
+            'password' => 'a-long-enough-password',
+        ])->assertStatus(403);
+
+        $this->assertDatabaseMissing('users', ['email' => 'john@example.com']);
+    }
+
+    #[Test]
+    public function public_sign_up_is_no_longer_available(): void
+    {
+        $payload = [
+            'name' => 'John Doe',
+            'email' => 'john@example.com',
+            'password' => 'a-long-enough-password',
+        ];
+
+        $this->postJson('/api/cadastro', $payload)->assertStatus(404);
+        $this->postJson(route('user.store'), $payload)->assertStatus(401);
+
+        $this->assertDatabaseCount('users', 0);
     }
 }

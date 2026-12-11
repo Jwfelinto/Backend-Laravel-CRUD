@@ -7,12 +7,8 @@ use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ToolController;
 use App\Http\Controllers\UserController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
-
-/**
- * Sign Up Route
- */
-Route::post('/cadastro', [UserController::class, 'register'])->name('register');
 
 /**
  * Login
@@ -77,6 +73,7 @@ Route::middleware('auth:sanctum')->group(function () {
      */
     Route::prefix('/usuarios')->name('user.')->group(function () {
         Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::post('/', [UserController::class, 'store'])->name('store')->can('create', User::class);
         Route::get('/{user}', [UserController::class, 'show'])->name('show');
         Route::put('/{user}', [UserController::class, 'update'])->name('update');
         Route::delete('/{user}', [UserController::class, 'destroy'])->name('destroy');

@@ -20,11 +20,11 @@ class UserServiceTest extends TestCase
     ];
 
     #[Test]
-    public function register_user_saves_a_hashed_password(): void
+    public function create_user_saves_a_hashed_password(): void
     {
         $repository = $this->repositoryReturningSavedUser();
 
-        $user = (new UserService($repository))->registerUser(self::DATA);
+        $user = (new UserService($repository))->createUser(self::DATA);
 
         $this->assertSame('Jane Doe', $user->name);
         $this->assertSame('jane@example.com', $user->email);
