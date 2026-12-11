@@ -166,4 +166,44 @@ class ClientTest extends TestCase
             ->assertStatus(404)
             ->assertHeader('Content-Type', 'application/json');
     }
+
+    #[Test]
+    public function cannot_create_a_client_without_required_fields(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->postJson('/api/clientes', [])
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'Validation error')
+            ->assertJsonValidationErrors(['name', 'email', 'phone', 'cpf_cnpj']);
+
+        $this->assertDatabaseCount('clients', 0);
+    }
+
+    #[Test]
+    public function cannot_create_a_client_with_invalid_or_duplicate_data(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $existing = Client::factory()->create();
+
+        $this->postJson('/api/clientes', [
+            'name' => str_repeat('a', 256),
+            'email' => $existing->email,
+            'phone' => str_repeat('9', 21),
+            'cpf_cnpj' => $existing->cpf_cnpj,
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['name', 'email', 'phone', 'cpf_cnpj']);
+
+        $this->postJson('/api/clientes', [
+            'name' => 'Jane Doe',
+            'email' => 'not-an-email',
+            'phone' => '0987654321',
+            'cpf_cnpj' => '10987654321',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['email']);
+
+        $this->assertDatabaseCount('clients', 1);
+    }
 }
