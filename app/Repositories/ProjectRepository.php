@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Repositories\Interfaces\ProjectRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class ProjectRepository implements ProjectRepositoryInterface
 {
@@ -21,8 +22,12 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function save(Project $project, array $tools): Project
     {
-        $project->save();
-        $project->tools()->sync($tools);
+        // The project row and its tools are one unit: if the sync fails,
+        // the insert or update of the project is rolled back too.
+        DB::transaction(function () use ($project, $tools) {
+            $project->save();
+            $project->tools()->sync($tools);
+        });
 
         $project->load('client', 'location', 'installationType', 'tools');
 
