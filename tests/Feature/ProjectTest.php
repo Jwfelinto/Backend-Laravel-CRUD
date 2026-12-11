@@ -201,4 +201,56 @@ class ProjectTest extends TestCase
         $this->assertEquals($installationType->id, $project->installation_type_id);
         $this->assertEquals($installationType->name, $project->installationType->name);
     }
+
+    #[Test]
+    public function cannot_create_a_project_without_required_fields(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->postJson('/api/projetos', [])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['client_id', 'location_id', 'installation_type_id', 'tools']);
+
+        $this->assertDatabaseCount('projects', 0);
+    }
+
+    #[Test]
+    public function cannot_create_a_project_referencing_records_that_do_not_exist(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->postJson('/api/projetos', [
+            'client_id' => 999,
+            'location_id' => 999,
+            'installation_type_id' => 999,
+            'tools' => [['id' => 999, 'quantity' => 1]],
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['client_id', 'location_id', 'installation_type_id', 'tools.0.id']);
+
+        $this->assertDatabaseCount('projects', 0);
+    }
+
+    #[Test]
+    public function cannot_create_a_project_with_invalid_tool_quantities(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $project = Project::factory()->make();
+        $tool = Tool::factory()->create();
+
+        $this->postJson('/api/projetos', [
+            'client_id' => $project->client_id,
+            'location_id' => $project->location_id,
+            'installation_type_id' => $project->installation_type_id,
+            'tools' => [
+                ['id' => $tool->id, 'quantity' => 0],
+                ['id' => $tool->id],
+            ],
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['tools.0.quantity', 'tools.1.quantity']);
+
+        $this->assertDatabaseCount('projects', 0);
+        $this->assertDatabaseCount('project_tools', 0);
+    }
 }
