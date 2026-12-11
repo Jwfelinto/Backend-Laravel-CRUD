@@ -52,6 +52,23 @@ class UserTest extends TestCase
     }
 
     #[Test]
+    public function can_filter_users_by_name_and_email()
+    {
+        Sanctum::actingAs(User::factory()->create(['name' => 'Alice', 'email' => 'alice@example.com']));
+        User::factory()->create(['name' => 'Bob', 'email' => 'bob@example.com']);
+
+        $this->getJson(route('user.index', ['name' => 'Ali']))
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Alice');
+
+        $this->getJson(route('user.index', ['email' => 'bob@']))
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Bob');
+    }
+
+    #[Test]
     public function can_show_a_user()
     {
         $user = User::factory()->create();
