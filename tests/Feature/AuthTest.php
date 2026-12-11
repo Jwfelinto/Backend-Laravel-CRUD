@@ -97,4 +97,27 @@ class AuthTest extends TestCase
         $this->withToken('1|not-a-real-token')->getJson(route('project.index'))
             ->assertStatus(401);
     }
+
+    #[Test]
+    public function login_is_throttled_after_five_attempts_per_email_and_ip(): void
+    {
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $this->postJson(route('login'), ['email' => $user->email, 'password' => 'wrong-password'])
+                ->assertStatus(401);
+        }
+
+        $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
+            ->assertStatus(429)
+            ->assertHeader('Retry-After');
+
+        $this->postJson(route('login'), ['email' => 'someone-else@example.com', 'password' => 'whatever'])
+            ->assertStatus(401);
+
+        $this->travel(61)->seconds();
+
+        $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
+            ->assertStatus(200);
+    }
 }
