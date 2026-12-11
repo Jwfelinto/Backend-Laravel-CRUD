@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\IndexRequest;
 use App\Http\Requests\StoreClientRequest;
 use App\Http\Requests\UpdateClientRequest;
 use App\Http\Resources\ClientResource;
@@ -9,7 +10,6 @@ use App\Http\Resources\ClientsResource;
 use App\Models\Client;
 use App\Services\ClientService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class ClientController extends Controller
@@ -23,10 +23,10 @@ class ClientController extends Controller
 
     public function __construct(private readonly ClientService $clientService) {}
 
-    public function index(Request $request): JsonResource
+    public function index(IndexRequest $request): JsonResource
     {
         $filters = $request->only(self::FILTERS);
-        $clients = $this->clientService->getAll($filters);
+        $clients = $this->clientService->getAll($filters, $request->perPage());
 
         return ClientsResource::collection($clients);
     }

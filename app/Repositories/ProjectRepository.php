@@ -3,24 +3,20 @@
 namespace App\Repositories;
 
 use App\Models\Project;
-use App\Repositories\Concerns\ResolvesPerPage;
 use App\Repositories\Interfaces\ProjectRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProjectRepository implements ProjectRepositoryInterface
 {
-    use ResolvesPerPage;
-
     public function __construct(private readonly Project $projects) {}
 
-    public function all(?array $filters): LengthAwarePaginator
+    public function all(array $filters, int $perPage): LengthAwarePaginator
     {
-
         $query = $this->projects->with(['client', 'location', 'tools', 'installationType']);
         $result = $this->applyFilters($query, $filters);
 
-        return $result->latest()->paginate($this->perPage(request('pagination')));
+        return $result->latest()->paginate($perPage);
     }
 
     public function save(Project $project, array $tools): Project
@@ -45,14 +41,14 @@ class ProjectRepository implements ProjectRepositoryInterface
         return $query;
     }
 
-    private function filterDate(Builder $query, ?array $filters): void
+    private function filterDate(Builder $query, array $filters): void
     {
         $query->when($filters['date'] ?? null, function (Builder $query, $date) {
             $query->whereDate('created_at', $date);
         });
     }
 
-    private function filterBetweenDate(Builder $query, ?array $filters): void
+    private function filterBetweenDate(Builder $query, array $filters): void
     {
         $query
             ->when(! empty($filters['start_date']), function (Builder $query) use ($filters) {
@@ -63,7 +59,7 @@ class ProjectRepository implements ProjectRepositoryInterface
             });
     }
 
-    private function filterTools(Builder $query, ?array $filters): void
+    private function filterTools(Builder $query, array $filters): void
     {
         $query->when(! empty($filters['tools']), function (Builder $query) use ($filters) {
             $toolsIds = explode(',', $filters['tools']);
@@ -74,21 +70,21 @@ class ProjectRepository implements ProjectRepositoryInterface
         });
     }
 
-    private function filterLocation(Builder $query, ?array $filters): void
+    private function filterLocation(Builder $query, array $filters): void
     {
         $query->when($filters['location'] ?? null, function (Builder $query, $locationId) {
             $query->where('location_id', $locationId);
         });
     }
 
-    private function filterClient(Builder $query, ?array $filters): void
+    private function filterClient(Builder $query, array $filters): void
     {
         $query->when($filters['client'] ?? null, function (Builder $query, $clientId) {
             $query->where('client_id', $clientId);
         });
     }
 
-    private function filterInstallationsType(Builder $query, ?array $filters): void
+    private function filterInstallationsType(Builder $query, array $filters): void
     {
         $query->when($filters['installation_type'] ?? null, function (Builder $query, $installationTypeId) {
             $query->where('installation_type_id', $installationTypeId);

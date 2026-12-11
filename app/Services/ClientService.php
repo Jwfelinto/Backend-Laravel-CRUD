@@ -11,9 +11,9 @@ class ClientService
 {
     public function __construct(private readonly ClientRepositoryInterface $clientRepository) {}
 
-    public function getAll($filters): LengthAwarePaginator
+    public function getAll(array $filters, int $perPage): LengthAwarePaginator
     {
-        return $this->clientRepository->all($filters);
+        return $this->clientRepository->all($filters, $perPage);
     }
 
     public function createClient(array $data): Client

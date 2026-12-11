@@ -6,5 +6,5 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 interface InstallationTypeRepositoryInterface
 {
-    public function all(): LengthAwarePaginator;
+    public function all(int $perPage): LengthAwarePaginator;
 }

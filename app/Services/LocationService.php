@@ -9,8 +9,8 @@ class LocationService
 {
     public function __construct(private readonly LocationRepositoryInterface $locationRepository) {}
 
-    public function getAll(): LengthAwarePaginator
+    public function getAll(int $perPage): LengthAwarePaginator
     {
-        return $this->locationRepository->all();
+        return $this->locationRepository->all($perPage);
     }
 }

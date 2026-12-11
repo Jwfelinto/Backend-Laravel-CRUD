@@ -10,9 +10,9 @@ class ProjectService
 {
     public function __construct(private readonly ProjectRepositoryInterface $projectRepository) {}
 
-    public function getProjects(?array $data): LengthAwarePaginator
+    public function getProjects(array $filters, int $perPage): LengthAwarePaginator
     {
-        return $this->projectRepository->all($data);
+        return $this->projectRepository->all($filters, $perPage);
     }
 
     public function createProject(array $data): Project

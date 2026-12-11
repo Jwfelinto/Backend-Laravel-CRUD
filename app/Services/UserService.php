@@ -11,9 +11,9 @@ class UserService
 {
     public function __construct(private readonly UserRepositoryInterface $userRepository) {}
 
-    public function getAll(?array $data): LengthAwarePaginator
+    public function getAll(array $filters, int $perPage): LengthAwarePaginator
     {
-        return $this->userRepository->all($data);
+        return $this->userRepository->all($filters, $perPage);
     }
 
     public function createUser(array $data): User

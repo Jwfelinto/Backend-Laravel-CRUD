@@ -1,12 +1,20 @@
 <?php
 
-namespace App\Repositories\Concerns;
+namespace App\Http\Requests;
 
-trait ResolvesPerPage
+/**
+ * Query string of a paginated listing.
+ */
+class IndexRequest extends BaseFormRequest
 {
     public const DEFAULT_PER_PAGE = 10;
 
     public const MAX_PER_PAGE = 100;
+
+    public function rules(): array
+    {
+        return [];
+    }
 
     /**
      * Page size requested through ?pagination, kept within 1..MAX_PER_PAGE.
@@ -16,8 +24,10 @@ trait ResolvesPerPage
      * able to dump a whole table in one response. Missing or non-numeric
      * values fall back to the default.
      */
-    protected function perPage(mixed $requested): int
+    public function perPage(): int
     {
+        $requested = $this->query('pagination');
+
         if (! is_numeric($requested)) {
             return self::DEFAULT_PER_PAGE;
         }

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\IndexRequest;
 use App\Http\Requests\ProjectRequest;
 use App\Http\Resources\ProjectResource;
 use App\Http\Resources\ProjectsResource;
 use App\Models\Project;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class ProjectController extends Controller
@@ -25,10 +25,10 @@ class ProjectController extends Controller
 
     public function __construct(private readonly ProjectService $projectService) {}
 
-    public function index(Request $request): JsonResource
+    public function index(IndexRequest $request): JsonResource
     {
         $filters = $request->only(self::FILTERS);
-        $projects = $this->projectService->getProjects($filters);
+        $projects = $this->projectService->getProjects($filters, $request->perPage());
 
         return ProjectsResource::collection($projects);
     }

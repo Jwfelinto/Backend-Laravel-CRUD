@@ -9,8 +9,8 @@ class InstallationTypeService
 {
     public function __construct(private readonly InstallationTypeRepositoryInterface $installationRepository) {}
 
-    public function getAll(): LengthAwarePaginator
+    public function getAll(int $perPage): LengthAwarePaginator
     {
-        return $this->installationRepository->all();
+        return $this->installationRepository->all($perPage);
     }
 }

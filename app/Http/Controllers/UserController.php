@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\IndexRequest;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
@@ -9,7 +10,6 @@ use App\Http\Resources\UsersResource;
 use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class UserController extends Controller
@@ -21,10 +21,10 @@ class UserController extends Controller
 
     public function __construct(private readonly UserService $userService) {}
 
-    public function index(Request $request): JsonResource
+    public function index(IndexRequest $request): JsonResource
     {
         $filters = $request->only(self::FILTERS);
-        $users = $this->userService->getAll($filters);
+        $users = $this->userService->getAll($filters, $request->perPage());
 
         return UsersResource::collection($users);
     }
