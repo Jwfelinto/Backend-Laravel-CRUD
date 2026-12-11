@@ -35,13 +35,13 @@ class UserController extends Controller
         return UsersResource::collection($users);
     }
 
-    public function register(StoreUserRequest $request): JsonResponse
+    public function store(StoreUserRequest $request): JsonResponse
     {
-        $users = $this->userService->registerUser($request->validated());
+        $user = $this->userService->createUser($request->validated());
 
         return response()->json([
             'message' => 'User successfully created.',
-            'data' => new UserResource($users),
+            'data' => new UserResource($user),
         ], 201);
     }
 

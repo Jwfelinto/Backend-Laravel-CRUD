@@ -14,7 +14,7 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'jwfelinto@gmail.com'],
             [
                 'name' => 'Jonathan Felinto',
@@ -23,5 +23,8 @@ class UserSeeder extends Seeder
                 'remember_token' => Str::random(10),
             ]
         );
+
+        // is_admin is not mass-assignable, so the role is set explicitly.
+        $admin->forceFill(['is_admin' => true])->save();
     }
 }

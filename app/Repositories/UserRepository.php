@@ -3,12 +3,15 @@
 namespace App\Repositories;
 
 use App\Models\User;
+use App\Repositories\Concerns\ResolvesPerPage;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class UserRepository implements UserRepositoryInterface
 {
+    use ResolvesPerPage;
+
     private User $users;
 
     public function __construct(User $users)
@@ -18,13 +21,12 @@ class UserRepository implements UserRepositoryInterface
 
     public function all(?array $filters): LengthAwarePaginator
     {
-        $pagination = request('pagination', 10);
 
         $query = $this->users->query();
 
         $this->applyFilters($query, $filters);
 
-        return $query->orderBy('name')->paginate(fn ($total) => $pagination == '0' ? $total : $pagination);
+        return $query->orderBy('name')->paginate($this->perPage(request('pagination')));
     }
 
     public function save(User $user): User

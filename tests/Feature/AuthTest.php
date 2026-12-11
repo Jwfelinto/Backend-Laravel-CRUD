@@ -97,4 +97,94 @@ class AuthTest extends TestCase
         $this->withToken('1|not-a-real-token')->getJson(route('project.index'))
             ->assertStatus(401);
     }
+
+    #[Test]
+    public function login_is_throttled_after_five_attempts_per_email_and_ip(): void
+    {
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+
+        for ($attempt = 1; $attempt <= 5; $attempt++) {
+            $this->postJson(route('login'), ['email' => $user->email, 'password' => 'wrong-password'])
+                ->assertStatus(401);
+        }
+
+        $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
+            ->assertStatus(429)
+            ->assertHeader('Retry-After');
+
+        $this->postJson(route('login'), ['email' => 'someone-else@example.com', 'password' => 'whatever'])
+            ->assertStatus(401);
+
+        $this->travel(61)->seconds();
+
+        $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
+            ->assertStatus(200);
+    }
+
+    #[Test]
+    public function api_requests_are_rate_limited_per_user(): void
+    {
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+        $token = $user->createToken('test')->plainTextToken;
+
+        $this->withToken($token)->getJson(route('project.index'))
+            ->assertStatus(200)
+            ->assertHeader('X-RateLimit-Limit', 60)
+            ->assertHeader('X-RateLimit-Remaining', 59);
+
+        for ($request = 2; $request <= 60; $request++) {
+            $this->withToken($token)->getJson(route('project.index'))->assertStatus(200);
+        }
+
+        $this->withToken($token)->getJson(route('project.index'))->assertStatus(429);
+
+        $other = User::factory()->create()->createToken('test')->plainTextToken;
+        $this->app['auth']->forgetGuards();
+        $this->withToken($other)->getJson(route('project.index'))->assertStatus(200);
+    }
+
+    #[Test]
+    public function login_reports_when_the_token_expires(): void
+    {
+        $this->freezeSecond();
+        config(['sanctum.expiration' => 90]);
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+
+        $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
+            ->assertStatus(200)
+            ->assertJsonPath('token_type', 'Bearer')
+            ->assertJsonPath('expires_at', now()->addMinutes(90)->toIso8601String());
+
+        $this->assertEquals(now()->addMinutes(90), $user->tokens()->first()->expires_at);
+    }
+
+    #[Test]
+    public function tokens_stop_working_once_they_expire(): void
+    {
+        config(['sanctum.expiration' => 60]);
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+        $token = $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
+            ->json('access_token');
+
+        $this->travel(59)->minutes();
+        $this->withToken($token)->getJson(route('project.index'))->assertStatus(200);
+
+        $this->travel(2)->minutes();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson(route('project.index'))->assertStatus(401);
+    }
+
+    #[Test]
+    public function tokens_never_expire_when_expiration_is_disabled(): void
+    {
+        config(['sanctum.expiration' => null]);
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+
+        $response = $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
+            ->assertStatus(200)
+            ->assertJsonPath('expires_at', null);
+
+        $this->travel(1)->years();
+        $this->withToken($response->json('access_token'))->getJson(route('project.index'))->assertStatus(200);
+    }
 }
