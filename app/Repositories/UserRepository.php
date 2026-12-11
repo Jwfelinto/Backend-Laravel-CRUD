@@ -12,12 +12,7 @@ class UserRepository implements UserRepositoryInterface
 {
     use ResolvesPerPage;
 
-    private User $users;
-
-    public function __construct(User $users)
-    {
-        $this->users = $users;
-    }
+    public function __construct(private readonly User $users) {}
 
     public function all(?array $filters): LengthAwarePaginator
     {

@@ -11,12 +11,7 @@ class LocationRepository implements LocationRepositoryInterface
 {
     use ResolvesPerPage;
 
-    private Location $locations;
-
-    public function __construct(Location $locations)
-    {
-        $this->locations = $locations;
-    }
+    public function __construct(private readonly Location $locations) {}
 
     public function all(): LengthAwarePaginator
     {

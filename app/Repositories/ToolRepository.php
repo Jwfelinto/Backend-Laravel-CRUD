@@ -11,12 +11,7 @@ class ToolRepository implements ToolRepositoryInterface
 {
     use ResolvesPerPage;
 
-    private Tool $tools;
-
-    public function __construct(Tool $tools)
-    {
-        $this->tools = $tools;
-    }
+    public function __construct(private readonly Tool $tools) {}
 
     public function all(): LengthAwarePaginator
     {

@@ -8,12 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ToolController extends Controller
 {
-    private ToolService $toolService;
-
-    public function __construct(ToolService $toolService)
-    {
-        $this->toolService = $toolService;
-    }
+    public function __construct(private readonly ToolService $toolService) {}
 
     public function index(): JsonResource
     {

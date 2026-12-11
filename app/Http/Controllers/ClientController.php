@@ -21,12 +21,7 @@ class ClientController extends Controller
         'cpf_cnpj',
     ];
 
-    private ClientService $clientService;
-
-    public function __construct(ClientService $clientService)
-    {
-        $this->clientService = $clientService;
-    }
+    public function __construct(private readonly ClientService $clientService) {}
 
     public function index(Request $request): JsonResource
     {

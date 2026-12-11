@@ -12,12 +12,7 @@ class ClientRepository implements ClientRepositoryInterface
 {
     use ResolvesPerPage;
 
-    private Client $clients;
-
-    public function __construct(Client $clients)
-    {
-        $this->clients = $clients;
-    }
+    public function __construct(private readonly Client $clients) {}
 
     public function all(?array $filters): LengthAwarePaginator
     {

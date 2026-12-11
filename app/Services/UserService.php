@@ -9,12 +9,7 @@ use Illuminate\Support\Facades\Hash;
 
 class UserService
 {
-    private UserRepositoryInterface $userRepository;
-
-    public function __construct(UserRepositoryInterface $userRepository)
-    {
-        $this->userRepository = $userRepository;
-    }
+    public function __construct(private readonly UserRepositoryInterface $userRepository) {}
 
     public function getAll(?array $data): LengthAwarePaginator
     {

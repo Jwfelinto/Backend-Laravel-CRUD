@@ -11,12 +11,7 @@ class InstallationTypeRepository implements InstallationTypeRepositoryInterface
 {
     use ResolvesPerPage;
 
-    private InstallationType $installationType;
-
-    public function __construct(InstallationType $installationType)
-    {
-        $this->installationType = $installationType;
-    }
+    public function __construct(private readonly InstallationType $installationType) {}
 
     public function all(): LengthAwarePaginator
     {

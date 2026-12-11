@@ -12,12 +12,7 @@ class ProjectRepository implements ProjectRepositoryInterface
 {
     use ResolvesPerPage;
 
-    private Project $projects;
-
-    public function __construct(Project $projects)
-    {
-        $this->projects = $projects;
-    }
+    public function __construct(private readonly Project $projects) {}
 
     public function all(?array $filters): LengthAwarePaginator
     {

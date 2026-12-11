@@ -19,12 +19,7 @@ class UserController extends Controller
         'email',
     ];
 
-    private UserService $userService;
-
-    public function __construct(UserService $userService)
-    {
-        $this->userService = $userService;
-    }
+    public function __construct(private readonly UserService $userService) {}
 
     public function index(Request $request): JsonResource
     {

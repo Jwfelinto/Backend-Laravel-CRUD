@@ -23,12 +23,7 @@ class ProjectController extends Controller
         'end_date',
     ];
 
-    private ProjectService $projectService;
-
-    public function __construct(ProjectService $projectService)
-    {
-        $this->projectService = $projectService;
-    }
+    public function __construct(private readonly ProjectService $projectService) {}
 
     public function index(Request $request): JsonResource
     {

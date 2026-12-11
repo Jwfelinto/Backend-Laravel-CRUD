@@ -8,12 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class InstallationTypesController extends Controller
 {
-    private InstallationTypeService $installationService;
-
-    public function __construct(InstallationTypeService $installationService)
-    {
-        $this->installationService = $installationService;
-    }
+    public function __construct(private readonly InstallationTypeService $installationService) {}
 
     public function index(): JsonResource
     {

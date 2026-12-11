@@ -8,12 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class LocationController extends Controller
 {
-    private LocationService $locationService;
-
-    public function __construct(LocationService $locationService)
-    {
-        $this->locationService = $locationService;
-    }
+    public function __construct(private readonly LocationService $locationService) {}
 
     public function index(): JsonResource
     {
