@@ -386,4 +386,20 @@ class UserTest extends TestCase
             'password' => 'a-long-enough-password',
         ])->assertStatus(200)->assertJsonPath('data.is_admin', true);
     }
+
+    #[Test]
+    public function deleting_a_user_revokes_their_tokens(): void
+    {
+        Sanctum::actingAs(User::factory()->admin()->create());
+        $user = User::factory()->create();
+        $user->createToken('phone');
+        $user->createToken('laptop');
+
+        $this->deleteJson(route('user.destroy', $user->id))->assertNoContent();
+
+        $this->assertDatabaseMissing('personal_access_tokens', [
+            'tokenable_type' => User::class,
+            'tokenable_id' => $user->id,
+        ]);
+    }
 }
