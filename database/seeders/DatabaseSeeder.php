@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -18,7 +17,7 @@ class DatabaseSeeder extends Seeder
             LocationSeeder::class,
             InstallationTypeSeeder::class,
             ToolSeeder::class,
-            ProjectSeeder::class
+            ProjectSeeder::class,
         ]);
     }
 }

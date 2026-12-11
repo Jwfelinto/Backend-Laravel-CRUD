@@ -8,5 +8,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 interface ProjectRepositoryInterface
 {
     public function all(?array $filters): LengthAwarePaginator;
+
     public function save(Project $project, array $tools): Project;
 }

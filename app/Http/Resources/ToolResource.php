@@ -11,7 +11,7 @@ class ToolResource extends JsonResource
     {
         return [
             'name' => $this->name,
-            'quantity' => $this->pivot->quantity
+            'quantity' => $this->pivot->quantity,
         ];
     }
 }

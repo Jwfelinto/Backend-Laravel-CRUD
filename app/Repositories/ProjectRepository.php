@@ -23,7 +23,7 @@ class ProjectRepository implements ProjectRepositoryInterface
         $query = $this->projects->with(['client', 'location', 'tools', 'installationType']);
         $result = $this->applyFilters($query, $filters);
 
-        return $result->latest()->paginate(fn($total) => $pagination == '0' ? $total : $pagination);
+        return $result->latest()->paginate(fn ($total) => $pagination == '0' ? $total : $pagination);
     }
 
     public function save(Project $project, array $tools): Project

@@ -41,7 +41,7 @@ class ClientService
     public function deleteClient(Client $client): void
     {
         if ($client->projects()->exists()) {
-            throw new ClientHasProjectsException();
+            throw new ClientHasProjectsException;
         }
 
         $client->delete();

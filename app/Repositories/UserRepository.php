@@ -43,14 +43,14 @@ class UserRepository implements UserRepositoryInterface
     private function filterName(Builder $query, ?array $filters): void
     {
         $query->when($filters['name'] ?? null, function (Builder $query, $name) {
-            $query->where('name', 'like', '%' . $name . '%');
+            $query->where('name', 'like', '%'.$name.'%');
         });
     }
 
     private function filterEmail(Builder $query, ?array $filters): void
     {
         $query->when($filters['email'] ?? null, function (Builder $query, $email) {
-            $query->where('email', 'like', '%' . $email . '%');
+            $query->where('email', 'like', '%'.$email.'%');
         });
     }
 }

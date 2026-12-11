@@ -1,17 +1,13 @@
 <?php
 
+namespace Tests\Feature;
 
-use App\Models\Client;
-use App\Models\InstallationType;
-use App\Models\Location;
+use App\Models\Project;
 use App\Models\Tool;
-use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
-use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
-use App\Models\Project;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class ToolTest extends TestCase
 {
@@ -41,5 +37,4 @@ class ToolTest extends TestCase
         $this->assertInstanceOf(Project::class, $tool->projects->first());
         $this->assertEquals(10, $tool->projects->first()->pivot->quantity);
     }
-
 }

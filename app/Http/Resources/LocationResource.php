@@ -11,7 +11,7 @@ class LocationResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'uf' => $this->uf
+            'uf' => $this->uf,
         ];
     }
 }

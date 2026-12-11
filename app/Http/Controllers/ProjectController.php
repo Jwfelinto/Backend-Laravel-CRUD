@@ -22,6 +22,7 @@ class ProjectController extends Controller
         'start_date',
         'end_date',
     ];
+
     private ProjectService $projectService;
 
     public function __construct(ProjectService $projectService)
@@ -50,7 +51,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'message' => 'Project successfully created!',
-            'data' => new ProjectResource($project)
+            'data' => new ProjectResource($project),
         ], 201);
     }
 
@@ -60,7 +61,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'message' => 'Project successfully updated!',
-            'data' => new ProjectResource($result)
+            'data' => new ProjectResource($result),
         ]);
     }
 
@@ -69,7 +70,7 @@ class ProjectController extends Controller
         $project->delete();
 
         return response()->json([
-            'message' => 'Project successfully deleted!'
+            'message' => 'Project successfully deleted!',
         ], 204);
     }
 }

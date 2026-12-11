@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit;
+namespace Tests\Feature;
 
 use App\Models\InstallationType;
 use App\Models\Project;
@@ -42,9 +42,7 @@ class InstallationTypeTest extends TestCase
         $installationType = InstallationType::factory()->create();
         Project::factory()->count(2)->create(['installation_type_id' => $installationType->id]);
 
-
         $this->assertInstanceOf(Project::class, $installationType->projects->first());
         $this->assertEquals(2, $installationType->projects->count());
     }
 }
-

@@ -1,5 +1,7 @@
 # Backend Laravel CRUD
 
+[![CI](https://github.com/Jwfelinto/Backend-Laravel-CRUD/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Jwfelinto/Backend-Laravel-CRUD/actions/workflows/ci.yml)
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 
@@ -64,15 +66,36 @@ php artisan migrate --seed
 
 ## Testes
 
-### Testes Unitários
-
-O projeto possui testes unitários que podem ser executados com o PHPUnit. Para rodar os testes:
+A suíte usa **SQLite em memória** por padrão, então roda em qualquer máquina com PHP, sem Docker:
 
 ```bash
-php artisan test
+composer test
 ```
 
-Atualmente, há testes para as models `Client`, `Project`, `Location`, `InstallationType`, `Tool` e `User`.
+- **`tests/Feature`**: testes de ponta a ponta via HTTP (rotas, validação, autenticação com Sanctum, filtros e regras de negócio), cada um com banco limpo (`RefreshDatabase`).
+- **`tests/Unit`**: testes dos services isolados, com os repositórios substituídos por mocks (sem HTTP e sem banco).
+
+Para rodar a mesma suíte no **MySQL**, basta sobrescrever a conexão por variáveis de ambiente. Por exemplo, dentro do container (use um banco separado, como `77-sol-testing`, porque os testes recriam as tabelas a cada execução):
+
+```bash
+DB_CONNECTION=mysql DB_HOST=mysql DB_DATABASE=77-sol-testing php artisan test
+```
+
+### Estilo de código
+
+O código segue o preset `laravel` do [Pint](https://laravel.com/docs/pint):
+
+```bash
+composer lint    # verifica, como no CI
+composer format  # corrige
+```
+
+### Integração contínua
+
+O [GitHub Actions](.github/workflows/ci.yml) roda em todo pull request e em pushes para `master` e `develop`:
+
+- **Pint** (`--test`) e **`composer audit`**, que falha se alguma dependência tiver vulnerabilidade conhecida;
+- a **suíte completa no PHP 8.4**, em matriz com **SQLite** e **MySQL 8**.
 
 ## Licença
 

@@ -11,7 +11,7 @@ class InstallationType extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name'
+        'name',
     ];
 
     public const TYPES = [
@@ -20,12 +20,9 @@ class InstallationType extends Model
         'Cerâmico',
         'Metálico',
         'Laje',
-        'Solo'
+        'Solo',
     ];
 
-    /**
-     * @return HasMany
-     */
     public function projects(): HasMany
     {
         return $this->hasMany(Project::class, 'installation_type_id');
