@@ -15,6 +15,9 @@ class User extends Authenticatable
     /**
      * The attributes that are mass assignable.
      *
+     * 'is_admin' is deliberately left out: it can only be changed through
+     * forceFill(), after the caller has been authorized to do so.
+     *
      * @var array<int, string>
      */
     protected $fillable = [
@@ -43,6 +46,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
         ];
     }
 }
