@@ -17,6 +17,11 @@ class UpdateUserRequest extends BaseFormRequest
                 Rule::unique('users', 'email')->ignore($this->route('user')),
             ],
             'password' => 'required|string|min:10',
+            'is_admin' => [
+                'sometimes',
+                'boolean',
+                Rule::prohibitedIf(fn () => $this->user()->cannot('changeRole', $this->route('user'))),
+            ],
         ];
     }
 }

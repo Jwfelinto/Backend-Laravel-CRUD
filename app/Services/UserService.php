@@ -48,6 +48,12 @@ class UserService
             'password' => Hash::make($data['password']),
         ]);
 
+        // is_admin is not mass-assignable; the request only lets it through
+        // when the caller is allowed to change the role.
+        if (array_key_exists('is_admin', $data)) {
+            $user->forceFill(['is_admin' => (bool) $data['is_admin']]);
+        }
+
         return $user;
     }
 }
