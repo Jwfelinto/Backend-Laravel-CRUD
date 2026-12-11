@@ -114,10 +114,12 @@ class ProjectTest extends TestCase
         Sanctum::actingAs($user);
 
         $project = Project::factory()->create();
+        $project->tools()->attach(Tool::factory()->create(), ['quantity' => 3]);
 
         $response = $this->delete("/api/projetos/{$project->id}");
 
         $response->assertNoContent();
+        $this->assertDatabaseMissing('project_tools', ['project_id' => $project->id]);
         $this->assertDatabaseMissing('projects', ['id' => $project->id]);
     }
 

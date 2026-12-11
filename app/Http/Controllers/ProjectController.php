@@ -52,7 +52,7 @@ class ProjectController extends Controller
 
     public function destroy(Project $project): Response
     {
-        $project->delete();
+        $this->projectService->deleteProject($project);
 
         return response()->noContent();
     }

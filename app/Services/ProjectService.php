@@ -35,6 +35,12 @@ class ProjectService
         );
     }
 
+    public function deleteProject(Project $project): void
+    {
+        // project_tools rows go with it (ON DELETE CASCADE).
+        $project->delete();
+    }
+
     private function formatTools(array $tools): array
     {
         return collect($tools)
