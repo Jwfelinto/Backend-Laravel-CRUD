@@ -65,7 +65,7 @@ class ClientController extends Controller
 
     public function destroy(Client $client): JsonResponse
     {
-        $client->delete();
+        $this->clientService->deleteClient($client);
 
         return response()->json([
             'message' => 'Client successfully deleted!'
