@@ -154,4 +154,17 @@ class ClientTest extends TestCase
 
         $this->assertDatabaseHas('clients', ['id' => $project->client_id]);
     }
+
+    /**
+     * @return void
+     */
+    #[Test]
+    public function returns_json_not_found_without_accept_header()
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->get('/api/clientes/999')
+            ->assertStatus(404)
+            ->assertHeader('Content-Type', 'application/json');
+    }
 }
