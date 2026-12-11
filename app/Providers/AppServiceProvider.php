@@ -50,5 +50,9 @@ class AppServiceProvider extends ServiceProvider
         // without letting one attacker lock out a user from everywhere.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
             ->by(Str::lower((string) $request->input('email')).'|'.$request->ip()));
+
+        // Every API route: per authenticated user, or per IP for guests.
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)
+            ->by($request->user()?->id ?: $request->ip()));
     }
 }
