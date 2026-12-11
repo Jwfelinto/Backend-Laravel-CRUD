@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Response;
 
 class UserController extends Controller
 {
@@ -48,12 +49,10 @@ class UserController extends Controller
         ], 200);
     }
 
-    public function destroy(User $user): JsonResponse
+    public function destroy(User $user): Response
     {
         $this->userService->deleteUser($user);
 
-        return response()->json([
-            'message' => 'User successfully deleted',
-        ], 204);
+        return response()->noContent();
     }
 }

@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Response;
 
 class ProjectController extends Controller
 {
@@ -49,12 +50,10 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function destroy(Project $project): JsonResponse
+    public function destroy(Project $project): Response
     {
         $project->delete();
 
-        return response()->json([
-            'message' => 'Project successfully deleted!',
-        ], 204);
+        return response()->noContent();
     }
 }

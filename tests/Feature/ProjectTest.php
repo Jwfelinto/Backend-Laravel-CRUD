@@ -117,7 +117,7 @@ class ProjectTest extends TestCase
 
         $response = $this->delete("/api/projetos/{$project->id}");
 
-        $response->assertStatus(204);
+        $response->assertNoContent();
         $this->assertDatabaseMissing('projects', ['id' => $project->id]);
     }
 

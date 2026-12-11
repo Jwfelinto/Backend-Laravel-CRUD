@@ -11,6 +11,7 @@ use App\Models\Client;
 use App\Services\ClientService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Response;
 
 class ClientController extends Controller
 {
@@ -50,12 +51,10 @@ class ClientController extends Controller
         ]);
     }
 
-    public function destroy(Client $client): JsonResponse
+    public function destroy(Client $client): Response
     {
         $this->clientService->deleteClient($client);
 
-        return response()->json([
-            'message' => 'Client successfully deleted!',
-        ], 204);
+        return response()->noContent();
     }
 }

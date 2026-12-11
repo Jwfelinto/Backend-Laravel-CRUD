@@ -142,7 +142,7 @@ class UserTest extends TestCase
 
         $response = $this->deleteJson(route('user.destroy', $user->id));
 
-        $response->assertStatus(204);
+        $response->assertNoContent();
 
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
     }
