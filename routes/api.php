@@ -22,7 +22,7 @@ Route::post('/login', [AuthController::class, 'login'])->name('login');
 /**
  * Authenticated routes
  */
-Route::middleware(['auth:api'])->group(function () {
+Route::middleware('auth:sanctum')->group(function () {
 
     /**
      * Logout
