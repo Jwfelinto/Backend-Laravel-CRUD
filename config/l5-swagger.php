@@ -10,18 +10,23 @@ return [
 
             'routes' => [
                 /*
-                 * Route for accessing API documentation interface
+                 * Route for accessing api documentation interface
                  */
                 'api' => 'api/documentation',
             ],
             'paths' => [
                 /*
-                 * Edit to include full URL in UI for assets
+                 * Edit to include full URL in ui for assets
                  */
                 'use_absolute_path' => env('L5_SWAGGER_USE_ABSOLUTE_PATH', true),
 
                 /*
-                 * File name of the generated JSON documentation file
+                * Edit to set path where swagger ui assets should be stored
+                */
+                'swagger_ui_assets_path' => env('L5_SWAGGER_UI_ASSETS_PATH', 'vendor/swagger-api/swagger-ui/dist/'),
+
+                /*
+                 * File name of the generated json documentation file
                  */
                 'docs_json' => 'api-docs.json',
 
@@ -36,7 +41,7 @@ return [
                 'format_to_use_for_docs' => env('L5_FORMAT_TO_USE_FOR_DOCS', 'json'),
 
                 /*
-                 * Absolute paths to directory containing the swagger annotations
+                 * Absolute paths to directory containing the swagger annotations are stored.
                  */
                 'annotations' => [
                     base_path('app/Http/Controllers'),
@@ -47,17 +52,22 @@ return [
     'defaults' => [
         'routes' => [
             /*
-             * Route for accessing parsed swagger annotations
+             * Route for accessing parsed swagger annotations.
              */
             'docs' => 'docs',
 
             /*
-             * Route for OAuth2 authentication callback
+             * Route for Oauth2 authentication callback.
              */
             'oauth2_callback' => 'api/oauth2-callback',
 
             /*
-             * Middleware to prevent unexpected access to API documentation
+             * Middleware allows to prevent unexpected access to API documentation.
+             *
+             * WARNING: By default these are empty, meaning your API docs are publicly
+             * accessible. For production deployments, add authentication middleware
+             * to restrict access, e.g.:
+             *   'api' => ['auth:sanctum'],
              */
             'middleware' => [
                 'api' => [],
@@ -84,14 +94,9 @@ return [
             'views' => base_path('resources/views/vendor/l5-swagger'),
 
             /*
-             * Edit to set the API's base path
+             * Edit to set the api's base path
              */
             'base' => env('L5_SWAGGER_BASE_PATH', null),
-
-            /*
-             * Edit to set path where Swagger UI assets should be stored
-             */
-            'swagger_ui_assets_path' => env('L5_SWAGGER_UI_ASSETS_PATH', 'vendor/swagger-api/swagger-ui/dist/'),
 
             /*
              * Absolute path to directories that should be excluded from scanning
@@ -103,40 +108,108 @@ return [
 
         'scanOptions' => [
             /**
+             * The swagger-php mode: `classic`, `hybrid` or `spec`.
+             *
+             * - classic: classic attributes and docblock annotations, through the processors.
+             *   Deprecated by swagger-php 7 and removed in swagger-php 8.
+             * - hybrid (default): classic attributes, docblock annotations and spec attributes, through
+             *   the augmenters. Custom `processors` run without the classic processors around them.
+             * - spec: spec attributes only. `processors`, `analyser` and `generator_factory` do not apply.
+             *
+             * In hybrid and spec mode `default_processors_configuration` takes augmenter keys,
+             * apart from `generator.*` in hybrid mode. `analysis` requires classic mode, and
+             * this option does not apply to `builder_factory`, which sets the mode on its builder.
+             *
+             * @link https://zircote.github.io/swagger-php/guide/modes.html
+             */
+            'mode' => env('L5_SWAGGER_SCAN_MODE', 'hybrid'),
+
+            /**
+             * swagger-php plugins, in the order they configure the builder: a class name, or a class
+             * name mapped to the plugin's settings. Requires the
+             * `hybrid` or `spec` mode. With `builder_factory`, add the plugins on the builder instead.
+             *
+             * 'plugins' => [
+             *     \Vendor\Package\SomePlugin::class,
+             *     \Vendor\Package\OtherPlugin::class => ['setting' => 'value'],
+             * ],
+             *
+             * @link https://zircote.github.io/swagger-php/guide/extension-points.html#plugins
+             */
+            'plugins' => [],
+
+            /**
+             * Optional CustomGeneratorInterface implementation that creates an OpenApi\Generator instance.
+             * Use this to provide a custom pre-configured generator.
+             * Accepts an instance or a class name (FQCN) implementing the interface.
+             *
+             * @see \L5Swagger\CustomGeneratorInterface
+             */
+            'generator_factory' => null,
+
+            /**
+             * Optional CustomBuilderInterface implementation that creates an OpenApi\Builder instance.
+             * Use this instead of `generator_factory` to generate through a pre-configured builder.
+             * Accepts an instance or a class name (FQCN) implementing the interface.
+             *
+             * @see \L5Swagger\CustomBuilderInterface
+             */
+            'builder_factory' => null,
+
+            /**
              * Configuration for default processors. Allows to pass processors configuration to swagger-php.
              *
              * @link https://zircote.github.io/swagger-php/reference/processors.html
              */
             'default_processors_configuration' => [
-                // Example: 'operationId.hash' => true,
+            /** Example */
+            /**
+             * 'operationId.hash' => true,
+             * 'pathFilter' => [
+             * 'tags' => [
+             * '/pets/',
+             * '/store/',
+             * ],
+             * ],.
+             */
             ],
 
             /**
-             * analyser: defaults to \OpenApi\StaticAnalyser
+             * analyser: defaults to \OpenApi\StaticAnalyser .
              *
              * @see \OpenApi\scan
              */
             'analyser' => null,
 
             /**
-             * analysis: defaults to a new \OpenApi\Analysis
+             * analysis: defaults to a new \OpenApi\Analysis .
+             *
+             * Deprecated: when set, the documentation is generated through \OpenApi\Generator
+             * directly instead of \OpenApi\Builder. swagger-php 7 deprecates the generator,
+             * and swagger-php 8 removes it.
              *
              * @see \OpenApi\scan
              */
             'analysis' => null,
 
             /**
-             * Custom query path processors classes.
+             * Custom processors.
+             *
+             * Each entry can be:
+             * - A class name or instance (inserted after BuildPaths by default)
+             * - An array with 'class' and 'after' keys for precise positioning:
+             *   ['class' => MyProcessor::class, 'after' => SomeProcessor::class]
              *
              * @link https://github.com/zircote/swagger-php/tree/master/Examples/processors/schema-query-parameter
              * @see \OpenApi\scan
              */
             'processors' => [
-                // Example: new \App\SwaggerProcessors\SchemaQueryParameter(),
+                // \App\SwaggerProcessors\SchemaQueryParameter::class,
+                // ['class' => \App\SwaggerProcessors\Custom::class, 'after' => \OpenApi\Processors\AugmentSchemas::class],
             ],
 
             /**
-             * File pattern(s) to scan (default: *.php)
+             * pattern: string       $pattern File pattern(s) to scan (default: *.php) .
              *
              * @see \OpenApi\scan
              */
@@ -150,7 +223,7 @@ return [
             'exclude' => [],
 
             /*
-             * Allows to generate specs either for OpenAPI 3.0.0 or OpenAPI 3.1.0
+             * Allows to generate specs either for OpenAPI 3.0.0 or OpenAPI 3.1.0.
              * By default the spec will be in version 3.0.0
              */
             'open_api_spec_version' => env('L5_SWAGGER_OPEN_API_SPEC_VERSION', \L5Swagger\Generator::OPEN_API_DEFAULT_SPEC_VERSION),
@@ -158,40 +231,71 @@ return [
 
         /*
          * API security definitions. Will be generated into documentation file.
-         */
+        */
         'securityDefinitions' => [
             'securitySchemes' => [
-                // Open API 3.0 support
-                'passport' => [
-                    'type' => 'oauth2',
-                    'description' => 'Laravel passport OAuth2 security.',
+                /*
+                 * Examples of Security schemes
+                 */
+                /*
+                'api_key_security_example' => [ // Unique name of security
+                    'type' => 'apiKey', // The type of the security scheme. Valid values are "basic", "apiKey" or "oauth2".
+                    'description' => 'A short description for security scheme',
+                    'name' => 'api_key', // The name of the header or query parameter to be used.
+                    'in' => 'header', // The location of the API key. Valid values are "query" or "header".
+                ],
+                'oauth2_security_example' => [ // Unique name of security
+                    'type' => 'oauth2', // The type of the security scheme. Valid values are "basic", "apiKey" or "oauth2".
+                    'description' => 'A short description for oauth2 security scheme.',
+                    'flow' => 'implicit', // The flow used by the OAuth2 security scheme. Valid values are "implicit", "password", "application" or "accessCode".
+                    'authorizationUrl' => 'http://example.com/auth', // The authorization URL to be used for (implicit/accessCode)
+                    //'tokenUrl' => 'http://example.com/auth' // The authorization URL to be used for (password/application/accessCode)
+                    'scopes' => [
+                        'read:projects' => 'read your projects',
+                        'write:projects' => 'modify projects in your account',
+                    ]
+                ],
+                */
+
+                /* Open API 3.0 support
+                'passport' => [ // Unique name of security
+                    'type' => 'oauth2', // The type of the security scheme. Valid values are "basic", "apiKey" or "oauth2".
+                    'description' => 'Laravel passport oauth2 security.',
                     'in' => 'header',
                     'scheme' => 'https',
                     'flows' => [
-                        'password' => [
-                            'authorizationUrl' => config('app.url') . '/oauth/authorize',
-                            'tokenUrl' => config('app.url') . '/oauth/token',
-                            'refreshUrl' => config('app.url') . '/token/refresh',
-                            'scopes' => []
+                        "password" => [
+                            "authorizationUrl" => config('app.url') . '/oauth/authorize',
+                            "tokenUrl" => config('app.url') . '/oauth/token',
+                            "refreshUrl" => config('app.url') . '/token/refresh',
+                            "scopes" => []
                         ],
                     ],
                 ],
-                'sanctum' => [
-                    'type' => 'apiKey',
+                */
+
+                'sanctum' => [ // Unique name of security
+                    'type' => 'apiKey', // Valid values are "basic", "apiKey" or "oauth2".
                     'description' => 'Enter token in format (Bearer <token>)',
-                    'name' => 'Authorization',
-                    'in' => 'header',
+                    'name' => 'Authorization', // The name of the header or query parameter to be used.
+                    'in' => 'header', // The location of the API key. Valid values are "query" or "header".
                 ],
             ],
             'security' => [
-                // Example of applying security schemes
+                /*
+                 * Examples of Securities
+                 */
                 [
+                    /*
+                    'oauth2_security_example' => [
+                        'read',
+                        'write'
+                    ],
+
                     'passport' => []
+                    */
+                    'sanctum' => [],
                 ],
-                // Uncomment and adjust if using Sanctum
-                // [
-                //     'sanctum' => []
-                // ],
             ],
         ],
 
@@ -202,12 +306,12 @@ return [
         'generate_always' => env('L5_SWAGGER_GENERATE_ALWAYS', false),
 
         /*
-         * Set this to `true` to generate a copy of documentation in YAML format
+         * Set this to `true` to generate a copy of documentation in yaml format
          */
         'generate_yaml_copy' => env('L5_SWAGGER_GENERATE_YAML_COPY', false),
 
         /*
-         * Edit to trust the proxy's IP address - needed for AWS Load Balancer
+         * Edit to trust the proxy's ip address - needed for AWS Load Balancer
          * string[]
          */
         'proxy' => false,
@@ -238,14 +342,14 @@ return [
             'display' => [
                 'dark_mode' => env('L5_SWAGGER_UI_DARK_MODE', false),
                 /*
-                 * Controls the default expansion setting for the operations and tags. It can be:
+                 * Controls the default expansion setting for the operations and tags. It can be :
                  * 'list' (expands only the tags),
                  * 'full' (expands the tags and operations),
                  * 'none' (expands nothing).
                  */
                 'doc_expansion' => env('L5_SWAGGER_UI_DOC_EXPANSION', 'none'),
 
-                /*
+                /**
                  * If set, enables filtering. The top bar will show an edit box that
                  * you can use to filter the tagged operations that are shown. Can be
                  * Boolean to enable or disable, or a string, in which case filtering
@@ -270,7 +374,6 @@ return [
                 ],
             ],
         ],
-
         /*
          * Constants which can be used in annotations
          */
