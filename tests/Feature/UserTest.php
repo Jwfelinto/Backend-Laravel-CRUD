@@ -36,9 +36,9 @@ class UserTest extends TestCase
     }
 
     #[Test]
-    public function can_list_users()
+    public function admin_can_list_users()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         Sanctum::actingAs($user);
 
         User::factory()->count(5)->create();
@@ -56,7 +56,7 @@ class UserTest extends TestCase
     #[Test]
     public function can_filter_users_by_name_and_email()
     {
-        Sanctum::actingAs(User::factory()->create(['name' => 'Alice', 'email' => 'alice@example.com']));
+        Sanctum::actingAs(User::factory()->admin()->create(['name' => 'Alice', 'email' => 'alice@example.com']));
         User::factory()->create(['name' => 'Bob', 'email' => 'bob@example.com']);
 
         $this->getJson(route('user.index', ['name' => 'Ali']))
@@ -71,9 +71,9 @@ class UserTest extends TestCase
     }
 
     #[Test]
-    public function can_show_a_user()
+    public function admin_can_show_any_user()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         Sanctum::actingAs($user);
 
         $user = User::factory()->create();
@@ -135,10 +135,10 @@ class UserTest extends TestCase
     }
 
     #[Test]
-    public function can_delete_a_user()
+    public function admin_can_delete_another_user()
     {
+        Sanctum::actingAs(User::factory()->admin()->create());
         $user = User::factory()->create();
-        Sanctum::actingAs($user);
 
         $response = $this->deleteJson(route('user.destroy', $user->id));
 
@@ -232,5 +232,78 @@ class UserTest extends TestCase
         $this->postJson(route('user.store'), $payload)->assertStatus(401);
 
         $this->assertDatabaseCount('users', 0);
+    }
+
+    #[Test]
+    public function regular_users_cannot_list_users(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->getJson(route('user.index'))->assertStatus(403);
+    }
+
+    #[Test]
+    public function regular_users_can_only_view_their_own_account(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->getJson(route('user.show', $user->id))->assertStatus(200);
+        $this->getJson(route('user.show', $other->id))->assertStatus(403);
+    }
+
+    #[Test]
+    public function regular_users_cannot_update_other_accounts(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $other = User::factory()->create(['name' => 'Original']);
+
+        $this->putJson(route('user.update', $other->id), [
+            'name' => 'Hijacked',
+            'email' => 'hijacked@example.com',
+            'password' => 'a-long-enough-password',
+        ])->assertStatus(403);
+
+        $this->assertDatabaseHas('users', ['id' => $other->id, 'name' => 'Original']);
+    }
+
+    #[Test]
+    public function admin_can_update_another_user(): void
+    {
+        Sanctum::actingAs(User::factory()->admin()->create());
+        $other = User::factory()->create();
+
+        $this->putJson(route('user.update', $other->id), [
+            'name' => 'Renamed',
+            'email' => $other->email,
+            'password' => 'a-long-enough-password',
+        ])->assertStatus(200);
+
+        $this->assertDatabaseHas('users', ['id' => $other->id, 'name' => 'Renamed']);
+    }
+
+    #[Test]
+    public function regular_users_cannot_delete_any_account(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->deleteJson(route('user.destroy', $other->id))->assertStatus(403);
+        $this->deleteJson(route('user.destroy', $user->id))->assertStatus(403);
+
+        $this->assertDatabaseCount('users', 2);
+    }
+
+    #[Test]
+    public function admins_cannot_delete_their_own_account(): void
+    {
+        $admin = User::factory()->admin()->create();
+        Sanctum::actingAs($admin);
+
+        $this->deleteJson(route('user.destroy', $admin->id))->assertStatus(403);
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
     }
 }
