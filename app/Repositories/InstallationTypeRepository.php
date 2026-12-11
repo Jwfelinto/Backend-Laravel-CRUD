@@ -3,11 +3,14 @@
 namespace App\Repositories;
 
 use App\Models\InstallationType;
+use App\Repositories\Concerns\ResolvesPerPage;
 use App\Repositories\Interfaces\InstallationTypeRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class InstallationTypeRepository implements InstallationTypeRepositoryInterface
 {
+    use ResolvesPerPage;
+
     private InstallationType $installationType;
 
     public function __construct(InstallationType $installationType)
@@ -17,10 +20,9 @@ class InstallationTypeRepository implements InstallationTypeRepositoryInterface
 
     public function all(): LengthAwarePaginator
     {
-        $pagination = request('pagination', 10);
 
         $query = $this->installationType->query();
 
-        return $query->paginate(fn ($total) => $pagination == '0' ? $total : $pagination);
+        return $query->paginate($this->perPage(request('pagination')));
     }
 }

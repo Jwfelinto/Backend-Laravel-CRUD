@@ -3,12 +3,15 @@
 namespace App\Repositories;
 
 use App\Models\Client;
+use App\Repositories\Concerns\ResolvesPerPage;
 use App\Repositories\Interfaces\ClientRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ClientRepository implements ClientRepositoryInterface
 {
+    use ResolvesPerPage;
+
     private Client $clients;
 
     public function __construct(Client $clients)
@@ -18,12 +21,11 @@ class ClientRepository implements ClientRepositoryInterface
 
     public function all(?array $filters): LengthAwarePaginator
     {
-        $pagination = request('pagination', 10);
 
         $query = $this->clients->query();
         $result = $this->applyFilters($query, $filters);
 
-        return $result->orderBy('name', 'ASC')->paginate(fn ($total) => $pagination == '0' ? $total : $pagination);
+        return $result->orderBy('name', 'ASC')->paginate($this->perPage(request('pagination')));
     }
 
     public function save(Client $client): Client

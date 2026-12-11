@@ -3,12 +3,15 @@
 namespace App\Repositories;
 
 use App\Models\Project;
+use App\Repositories\Concerns\ResolvesPerPage;
 use App\Repositories\Interfaces\ProjectRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProjectRepository implements ProjectRepositoryInterface
 {
+    use ResolvesPerPage;
+
     private Project $projects;
 
     public function __construct(Project $projects)
@@ -18,12 +21,11 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     public function all(?array $filters): LengthAwarePaginator
     {
-        $pagination = request('pagination', 10);
 
         $query = $this->projects->with(['client', 'location', 'tools', 'installationType']);
         $result = $this->applyFilters($query, $filters);
 
-        return $result->latest()->paginate(fn ($total) => $pagination == '0' ? $total : $pagination);
+        return $result->latest()->paginate($this->perPage(request('pagination')));
     }
 
     public function save(Project $project, array $tools): Project
