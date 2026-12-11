@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Models\Client;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -137,4 +138,20 @@ class ClientTest extends TestCase
         $this->assertDatabaseMissing('clients', ['id' => $client->id]);
     }
 
+    /**
+     * @return void
+     */
+    #[Test]
+    public function cannot_delete_a_client_that_has_projects()
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $project = Project::factory()->create();
+
+        $this->deleteJson("/api/clientes/{$project->client_id}")
+            ->assertStatus(409)
+            ->assertJsonPath('message', 'Client cannot be deleted because it has projects.');
+
+        $this->assertDatabaseHas('clients', ['id' => $project->client_id]);
+    }
 }
