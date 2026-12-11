@@ -39,7 +39,7 @@ class ProjectController extends Controller
 
     public function show(Project $project): JsonResource
     {
-        $project->load('client', 'location', 'installationType', 'tools.pivot');
+        $project->load('client', 'location', 'installationType', 'tools');
 
         return new ProjectResource($project);
     }

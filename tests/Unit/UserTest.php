@@ -52,6 +52,23 @@ class UserTest extends TestCase
     }
 
     #[Test]
+    public function can_filter_users_by_name_and_email()
+    {
+        Sanctum::actingAs(User::factory()->create(['name' => 'Alice', 'email' => 'alice@example.com']));
+        User::factory()->create(['name' => 'Bob', 'email' => 'bob@example.com']);
+
+        $this->getJson(route('user.index', ['name' => 'Ali']))
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Alice');
+
+        $this->getJson(route('user.index', ['email' => 'bob@']))
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Bob');
+    }
+
+    #[Test]
     public function can_show_a_user()
     {
         $user = User::factory()->create();
@@ -83,6 +100,36 @@ class UserTest extends TestCase
             ->assertJsonFragment(['name' => 'John Updated', 'email' => 'johnupdated@example.com']);
 
         $this->assertDatabaseHas('users', ['email' => 'johnupdated@example.com']);
+    }
+
+    #[Test]
+    public function cannot_update_a_user_with_email_of_another_user()
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $other = User::factory()->create();
+
+        $this->putJson(route('user.update', $user->id), [
+            'name' => 'John Updated',
+            'email' => $other->email,
+            'password' => '@77SolarEnergy',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['email']);
+    }
+
+    #[Test]
+    public function can_update_a_user_keeping_its_own_email()
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->putJson(route('user.update', $user->id), [
+            'name' => 'John Updated',
+            'email' => $user->email,
+            'password' => '@77SolarEnergy',
+        ])->assertStatus(200);
     }
 
     #[Test]

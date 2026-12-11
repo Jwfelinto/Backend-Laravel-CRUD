@@ -10,11 +10,18 @@ class UpdateClientRequest extends BaseFormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'email' => 'required|email',
-            Rule::unique('clients')->ignore($this->id),
+            'email' => [
+                'required',
+                'email',
+                'max:100',
+                Rule::unique('clients', 'email')->ignore($this->route('client')),
+            ],
             'phone' => 'required|string|max:20',
-            'cpf_cnpj' => 'required|string',
-            Rule::unique('clients')->ignore($this->id),
+            'cpf_cnpj' => [
+                'required',
+                'string',
+                Rule::unique('clients', 'cpf_cnpj')->ignore($this->route('client')),
+            ],
         ];
     }
 }

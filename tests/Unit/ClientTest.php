@@ -3,13 +3,17 @@
 namespace Tests\Unit;
 
 use App\Models\Client;
+use App\Models\Project;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class ClientTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * A basic unit test example.
      */
@@ -78,6 +82,50 @@ class ClientTest extends TestCase
      * @return void
      */
     #[Test]
+    public function can_update_a_client_keeping_its_own_email_and_cpf_cnpj()
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $client = Client::factory()->create();
+
+        $data = [
+            'name' => 'Jane Doe',
+            'email' => $client->email,
+            'phone' => '0987654321',
+            'cpf_cnpj' => $client->cpf_cnpj,
+        ];
+
+        $this->putJson("/api/clientes/{$client->id}", $data)->assertStatus(200);
+        $this->assertDatabaseHas('clients', ['id' => $client->id, 'name' => 'Jane Doe']);
+    }
+
+    /**
+     * @return void
+     */
+    #[Test]
+    public function cannot_update_a_client_with_email_or_cpf_cnpj_of_another_client()
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $other = Client::factory()->create();
+        $client = Client::factory()->create();
+
+        $data = [
+            'name' => 'Jane Doe',
+            'email' => $other->email,
+            'phone' => '0987654321',
+            'cpf_cnpj' => $other->cpf_cnpj,
+        ];
+
+        $this->putJson("/api/clientes/{$client->id}", $data)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['email', 'cpf_cnpj']);
+    }
+
+    /**
+     * @return void
+     */
+    #[Test]
     public function can_delete_a_client()
     {
         $user = User::factory()->create();
@@ -90,4 +138,20 @@ class ClientTest extends TestCase
         $this->assertDatabaseMissing('clients', ['id' => $client->id]);
     }
 
+    /**
+     * @return void
+     */
+    #[Test]
+    public function cannot_delete_a_client_that_has_projects()
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $project = Project::factory()->create();
+
+        $this->deleteJson("/api/clientes/{$project->client_id}")
+            ->assertStatus(409)
+            ->assertJsonPath('message', 'Client cannot be deleted because it has projects.');
+
+        $this->assertDatabaseHas('clients', ['id' => $project->client_id]);
+    }
 }

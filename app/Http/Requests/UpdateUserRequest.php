@@ -10,8 +10,12 @@ class UpdateUserRequest extends BaseFormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'email' => 'required|email',
-            Rule::unique('users')->ignore($this->id),
+            'email' => [
+                'required',
+                'email',
+                'max:100',
+                Rule::unique('users', 'email')->ignore($this->route('user')),
+            ],
             'password' => 'required|string|min:10',
         ];
     }
