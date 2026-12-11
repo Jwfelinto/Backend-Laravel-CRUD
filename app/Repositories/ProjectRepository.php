@@ -31,7 +31,7 @@ class ProjectRepository implements ProjectRepositoryInterface
         $project->save();
         $project->tools()->sync($tools);
 
-        $project->load('client', 'location', 'installationType', 'tools.pivot');
+        $project->load('client', 'location', 'installationType', 'tools');
 
         return $project;
     }
