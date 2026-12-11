@@ -21,10 +21,15 @@ class AuthService
 
         $user->tokens()->delete();
 
-        $token = $user->createToken('auth')->plainTextToken;
+        $minutes = config('sanctum.expiration');
+        $expiresAt = $minutes ? now()->addMinutes($minutes) : null;
+
+        $token = $user->createToken('auth', ['*'], $expiresAt)->plainTextToken;
 
         return response()->json([
             'access_token' => $token,
+            'token_type' => 'Bearer',
+            'expires_at' => $expiresAt?->toIso8601String(),
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
