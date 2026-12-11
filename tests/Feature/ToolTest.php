@@ -1,5 +1,7 @@
 <?php
 
+namespace Tests\Feature;
+
 use App\Models\Project;
 use App\Models\Tool;
 use Illuminate\Foundation\Testing\RefreshDatabase;
