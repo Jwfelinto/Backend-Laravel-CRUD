@@ -16,6 +16,7 @@ class Project extends Model
         'location_id',
         'installation_type_id',
     ];
+
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);

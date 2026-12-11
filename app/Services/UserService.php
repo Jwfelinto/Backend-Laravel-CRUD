@@ -24,7 +24,7 @@ class UserService
     public function registerUser(array $data): User
     {
         return $this->userRepository->save(
-            $this->fillUser(new User(), $data)
+            $this->fillUser(new User, $data)
         );
     }
 

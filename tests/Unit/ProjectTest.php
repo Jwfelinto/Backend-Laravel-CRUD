@@ -5,22 +5,19 @@ namespace Tests\Unit;
 use App\Models\Client;
 use App\Models\InstallationType;
 use App\Models\Location;
+use App\Models\Project;
 use App\Models\Tool;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
-use App\Models\Project;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class ProjectTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
 
-    /**
-     * @return void
-     */
     #[Test]
     public function can_create_a_project(): void
     {
@@ -60,9 +57,6 @@ class ProjectTest extends TestCase
         ]);
     }
 
-    /**
-     * @return void
-     */
     #[Test]
     public function can_show_a_project(): void
     {
@@ -76,9 +70,6 @@ class ProjectTest extends TestCase
 
     }
 
-    /**
-     * @return void
-     */
     #[Test]
     public function can_update_a_project(): void
     {
@@ -116,9 +107,6 @@ class ProjectTest extends TestCase
         ]);
     }
 
-    /**
-     * @return void
-     */
     #[Test]
     public function can_delete_a_project(): void
     {
@@ -133,9 +121,6 @@ class ProjectTest extends TestCase
         $this->assertDatabaseMissing('projects', ['id' => $project->id]);
     }
 
-    /**
-     * @return void
-     */
     #[Test]
     public function can_filter_projects_by_client_location_and_installation_type(): void
     {
@@ -158,9 +143,6 @@ class ProjectTest extends TestCase
         }
     }
 
-    /**
-     * @return void
-     */
     #[Test]
     public function can_filter_projects_by_creation_date(): void
     {
@@ -175,9 +157,6 @@ class ProjectTest extends TestCase
             ->assertJsonPath('data.0.id', $expected->id);
     }
 
-    /**
-     * @return void
-     */
     #[Test]
     public function project_has_a_client(): void
     {
@@ -193,9 +172,6 @@ class ProjectTest extends TestCase
         $this->assertEquals($client->name, $project->client->name);
     }
 
-    /**
-     * @return void
-     */
     #[Test]
     public function project_has_a_location(): void
     {
@@ -211,9 +187,6 @@ class ProjectTest extends TestCase
         $this->assertEquals($location->name, $project->location->name);
     }
 
-    /**
-     * @return void
-     */
     #[Test]
     public function project_has_an_installation_type(): void
     {
@@ -228,5 +201,4 @@ class ProjectTest extends TestCase
         $this->assertEquals($installationType->id, $project->installation_type_id);
         $this->assertEquals($installationType->name, $project->installationType->name);
     }
-
 }

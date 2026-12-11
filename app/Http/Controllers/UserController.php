@@ -17,7 +17,7 @@ class UserController extends Controller
 {
     const FILTERS = [
         'name',
-        'email'
+        'email',
     ];
 
     private UserService $userService;
@@ -41,7 +41,7 @@ class UserController extends Controller
 
         return response()->json([
             'message' => 'User successfully created.',
-            'data' => new UserResource($users)
+            'data' => new UserResource($users),
         ], 201);
     }
 
@@ -56,7 +56,7 @@ class UserController extends Controller
 
         return response()->json([
             'message' => 'User successfully updated.',
-            'data' => new UserResource($user)
+            'data' => new UserResource($user),
         ], 200);
     }
 

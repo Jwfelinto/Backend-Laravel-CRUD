@@ -50,10 +50,9 @@ class ClientTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonFragment([
             'id' => $client->id,
-            'name' => $client->name
+            'name' => $client->name,
         ]);
     }
-
 
     /**
      * @return void

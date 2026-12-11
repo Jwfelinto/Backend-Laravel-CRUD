@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('tools')) {
+        if (! Schema::hasTable('tools')) {
             Schema::create('tools', function (Blueprint $table) {
                 $table->id();
                 $table->string('name');
@@ -19,11 +19,11 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('project_tools')) {
+        if (! Schema::hasTable('project_tools')) {
             Schema::create('project_tools', function (Blueprint $table) {
                 $table->id();
-                $table->foreignId('project_id')->constrained()->onDelete('cascade');;
-                $table->foreignId('tool_id')->constrained()->onDelete('cascade');;
+                $table->foreignId('project_id')->constrained()->onDelete('cascade');
+                $table->foreignId('tool_id')->constrained()->onDelete('cascade');
                 $table->unsignedSmallInteger('quantity');
                 $table->timestamps();
             });

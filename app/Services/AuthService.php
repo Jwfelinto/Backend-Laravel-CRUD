@@ -12,7 +12,7 @@ class AuthService
     {
         $user = User::whereEmail($data['email'])->first();
 
-        if (!$user || !Hash::check($data['password'], $user->password)) {
+        if (! $user || ! Hash::check($data['password'], $user->password)) {
 
             return response()->json([
                 'message' => 'Invalid credentials.',
@@ -28,7 +28,7 @@ class AuthService
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
-                'email' => $user->email
+                'email' => $user->email,
             ],
         ]);
     }

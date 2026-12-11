@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuthenticatedMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'auth' => \App\Http\Middleware\AuthenticatedMiddleware::class,
+            'auth' => AuthenticatedMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

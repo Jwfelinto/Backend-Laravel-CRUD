@@ -68,7 +68,7 @@ class ClientController extends Controller
         $this->clientService->deleteClient($client);
 
         return response()->json([
-            'message' => 'Client successfully deleted!'
+            'message' => 'Client successfully deleted!',
         ], 204);
     }
 }

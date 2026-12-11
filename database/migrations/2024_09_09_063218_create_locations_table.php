@@ -8,12 +8,10 @@ class CreateLocationsTable extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        if (!Schema::hasTable('locations')) {
+        if (! Schema::hasTable('locations')) {
             Schema::create('locations', function (Blueprint $table) {
                 $table->id();
                 $table->string('uf', 2)->unique();
@@ -24,8 +22,6 @@ class CreateLocationsTable extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -43,7 +43,7 @@ class ProjectService
     private function formatTools(array $tools): array
     {
         return collect($tools)
-            ->mapWithKeys(fn($tool) => [
+            ->mapWithKeys(fn ($tool) => [
                 $tool['id'] => [
                     'quantity' => $tool['quantity'],
                 ],

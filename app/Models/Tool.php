@@ -11,7 +11,7 @@ class Tool extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name'
+        'name',
     ];
 
     public const ALL = [
@@ -23,7 +23,7 @@ class Tool extends Model
         'cabo preto',
         'string box',
         'cabo tronco',
-        'endcap'
+        'endcap',
     ];
 
     public function projects(): BelongsToMany

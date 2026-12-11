@@ -14,12 +14,9 @@ class Client extends Model
         'name',
         'email',
         'phone',
-        'cpf_cnpj'
+        'cpf_cnpj',
     ];
 
-    /**
-     * @return HasMany
-     */
     public function projects(): HasMany
     {
         return $this->hasMany(Project::class, 'client_id');

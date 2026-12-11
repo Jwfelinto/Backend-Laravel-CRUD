@@ -46,8 +46,8 @@ class UserTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonStructure([
                 'data' => [
-                    '*' => ['id', 'name']
-                ]
+                    '*' => ['id', 'name'],
+                ],
             ]);
     }
 
@@ -144,7 +144,6 @@ class UserTest extends TestCase
 
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
     }
-
 
     #[Test]
     public function can_authenticate_with_sanctum()

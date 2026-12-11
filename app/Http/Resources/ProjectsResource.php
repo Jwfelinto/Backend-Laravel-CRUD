@@ -11,7 +11,7 @@ class ProjectsResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'installation_type' => $this->installationType->name
+            'installation_type' => $this->installationType->name,
         ];
     }
 }

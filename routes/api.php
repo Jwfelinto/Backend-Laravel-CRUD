@@ -19,7 +19,6 @@ Route::post('/cadastro', [UserController::class, 'register'])->name('register');
  */
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 
-
 /**
  * Authenticated routes
  */

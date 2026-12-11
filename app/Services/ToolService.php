@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-
 use App\Repositories\Interfaces\ToolRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 
