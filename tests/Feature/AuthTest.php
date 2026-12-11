@@ -1,0 +1,100 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+class AuthTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const PASSWORD = 'correct-horse-battery';
+
+    #[Test]
+    public function can_log_in_with_valid_credentials(): void
+    {
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+
+        $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
+            ->assertStatus(200)
+            ->assertJsonStructure(['access_token', 'user' => ['id', 'name', 'email']])
+            ->assertJsonPath('user.id', $user->id)
+            ->assertJsonMissingPath('user.password');
+
+        $this->assertSame(1, $user->tokens()->count());
+    }
+
+    #[Test]
+    public function cannot_log_in_with_a_wrong_password(): void
+    {
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+
+        $this->postJson(route('login'), ['email' => $user->email, 'password' => 'wrong-password'])
+            ->assertStatus(401)
+            ->assertExactJson(['message' => 'Invalid credentials.']);
+
+        $this->assertSame(0, $user->tokens()->count());
+    }
+
+    #[Test]
+    public function cannot_log_in_with_an_unknown_email(): void
+    {
+        $this->postJson(route('login'), ['email' => 'nobody@example.com', 'password' => self::PASSWORD])
+            ->assertStatus(401)
+            ->assertExactJson(['message' => 'Invalid credentials.']);
+    }
+
+    #[Test]
+    public function login_requires_a_valid_email_and_a_password(): void
+    {
+        $this->postJson(route('login'), ['email' => 'not-an-email'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['email', 'password']);
+    }
+
+    #[Test]
+    public function logging_in_again_revokes_previous_tokens(): void
+    {
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+        $credentials = ['email' => $user->email, 'password' => self::PASSWORD];
+
+        $first = $this->postJson(route('login'), $credentials)->json('access_token');
+        $this->postJson(route('login'), $credentials)->assertStatus(200);
+
+        $this->assertSame(1, $user->tokens()->count());
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($first)->getJson(route('project.index'))->assertStatus(401);
+    }
+
+    #[Test]
+    public function logout_revokes_the_current_token(): void
+    {
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+        $token = $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
+            ->json('access_token');
+
+        $this->withToken($token)->postJson(route('logout'))
+            ->assertStatus(200)
+            ->assertExactJson(['message' => 'Logged out successfully']);
+
+        $this->assertSame(0, $user->tokens()->count());
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson(route('project.index'))->assertStatus(401);
+    }
+
+    #[Test]
+    public function protected_routes_reject_requests_without_a_valid_token(): void
+    {
+        $this->getJson(route('project.index'))
+            ->assertStatus(401)
+            ->assertExactJson(['message' => 'Unauthenticated.']);
+
+        $this->withToken('1|not-a-real-token')->getJson(route('project.index'))
+            ->assertStatus(401);
+    }
+}
