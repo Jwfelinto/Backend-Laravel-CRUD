@@ -9,7 +9,7 @@ garantindo uma separação clara das responsabilidades e um código mais organiz
 
 ## Requisitos
 
-- PHP 8.3+
+- PHP 8.4+
 - Composer
 - MySQL
 - Docker
