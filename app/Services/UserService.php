@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserService
@@ -32,7 +33,12 @@ class UserService
 
     public function deleteUser(User $user): void
     {
-        $user->delete();
+        // Tokens point at the user through a polymorphic relation, so the
+        // database has no foreign key to cascade the delete for us.
+        DB::transaction(function () use ($user) {
+            $user->tokens()->delete();
+            $user->delete();
+        });
     }
 
     private function fillUser(User $user, array $data): User
