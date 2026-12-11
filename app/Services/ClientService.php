@@ -2,9 +2,9 @@
 
 namespace App\Services;
 
+use App\Exceptions\ClientHasProjectsException;
 use App\Models\Client;
 use App\Repositories\Interfaces\ClientRepositoryInterface;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class ClientService
@@ -35,12 +35,15 @@ class ClientService
         return $this->clientRepository->save($client);
     }
 
-    public function delete(Client $client): JsonResponse
+    /**
+     * @throws ClientHasProjectsException
+     */
+    public function deleteClient(Client $client): void
     {
-        $client->delete();
+        if ($client->projects()->exists()) {
+            throw new ClientHasProjectsException();
+        }
 
-        return response()->json([
-            'message' => 'Client successfully deleted!'
-        ]);
+        $client->delete();
     }
 }
