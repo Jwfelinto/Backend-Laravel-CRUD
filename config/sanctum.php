@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // 24 hours by default. SANCTUM_TOKEN_EXPIRATION=0 disables expiration.
+    'expiration' => (int) env('SANCTUM_TOKEN_EXPIRATION', 60 * 24) ?: null,
 
     /*
     |--------------------------------------------------------------------------
