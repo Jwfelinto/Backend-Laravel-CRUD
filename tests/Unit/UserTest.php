@@ -103,6 +103,36 @@ class UserTest extends TestCase
     }
 
     #[Test]
+    public function cannot_update_a_user_with_email_of_another_user()
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $other = User::factory()->create();
+
+        $this->putJson(route('user.update', $user->id), [
+            'name' => 'John Updated',
+            'email' => $other->email,
+            'password' => '@77SolarEnergy',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['email']);
+    }
+
+    #[Test]
+    public function can_update_a_user_keeping_its_own_email()
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->putJson(route('user.update', $user->id), [
+            'name' => 'John Updated',
+            'email' => $user->email,
+            'password' => '@77SolarEnergy',
+        ])->assertStatus(200);
+    }
+
+    #[Test]
     public function can_delete_a_user()
     {
         $user = User::factory()->create();
