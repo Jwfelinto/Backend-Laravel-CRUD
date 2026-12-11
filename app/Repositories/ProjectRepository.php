@@ -50,8 +50,8 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     private function filterDate(Builder $query, ?array $filters): void
     {
-        $query->when(! empty($filters['date']), function (Builder $query, $filters) {
-            $query->whereDate('created_at', $filters['date']);
+        $query->when($filters['date'] ?? null, function (Builder $query, $date) {
+            $query->whereDate('created_at', $date);
         });
     }
 
@@ -79,22 +79,22 @@ class ProjectRepository implements ProjectRepositoryInterface
 
     private function filterLocation(Builder $query, ?array $filters): void
     {
-        $query->when(! empty($filters['location']), function (Builder $query, $filters) {
-            $query->where('location_id', $filters['location']);
+        $query->when($filters['location'] ?? null, function (Builder $query, $locationId) {
+            $query->where('location_id', $locationId);
         });
     }
 
     private function filterClient(Builder $query, ?array $filters): void
     {
-        $query->when(! empty($filters['client']), function (Builder $query, $filters) {
-            $query->where('client_id', $filters['client']);
+        $query->when($filters['client'] ?? null, function (Builder $query, $clientId) {
+            $query->where('client_id', $clientId);
         });
     }
 
     private function filterInstallationsType(Builder $query, ?array $filters): void
     {
-        $query->when(! empty($filters['installation_type']), function (Builder $query, $filters) {
-            $query->where('installation_type_id', $filters['installation_type']);
+        $query->when($filters['installation_type'] ?? null, function (Builder $query, $installationTypeId) {
+            $query->where('installation_type_id', $installationTypeId);
         });
     }
 }
