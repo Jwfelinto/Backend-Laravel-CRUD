@@ -2,50 +2,43 @@
 
 namespace App\Services;
 
+use App\Exceptions\InvalidCredentialsException;
 use App\Models\User;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\NewAccessToken;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthService
 {
-    public function checkLoginData(array $data): JsonResponse
+    /**
+     * Issue a new token for the user, revoking the ones issued before.
+     *
+     * @throws InvalidCredentialsException
+     */
+    public function login(string $email, string $password): NewAccessToken
     {
-        $user = User::whereEmail($data['email'])->first();
+        $user = User::whereEmail($email)->first();
 
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
-
-            return response()->json([
-                'message' => 'Invalid credentials.',
-            ], 401);
+        if (! $user || ! Hash::check($password, $user->password)) {
+            throw new InvalidCredentialsException;
         }
 
         $user->tokens()->delete();
 
         $minutes = config('sanctum.expiration');
-        $expiresAt = $minutes ? now()->addMinutes($minutes) : null;
 
-        $token = $user->createToken('auth', ['*'], $expiresAt)->plainTextToken;
-
-        return response()->json([
-            'access_token' => $token,
-            'token_type' => 'Bearer',
-            'expires_at' => $expiresAt?->toIso8601String(),
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-            ],
-        ]);
+        return $user->createToken('auth', ['*'], $minutes ? now()->addMinutes($minutes) : null);
     }
 
-    public function logoutUser(): JsonResponse
+    /**
+     * Revoke the token used for the current request.
+     */
+    public function logout(User $user): void
     {
-        $user = auth()->user();
+        $token = $user->currentAccessToken();
 
-        $user->currentAccessToken()->delete();
-
-        return response()->json([
-            'message' => 'Logged out successfully',
-        ]);
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
     }
 }
