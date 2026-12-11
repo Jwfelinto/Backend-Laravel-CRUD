@@ -120,4 +120,26 @@ class AuthTest extends TestCase
         $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
             ->assertStatus(200);
     }
+
+    #[Test]
+    public function api_requests_are_rate_limited_per_user(): void
+    {
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+        $token = $user->createToken('test')->plainTextToken;
+
+        $this->withToken($token)->getJson(route('project.index'))
+            ->assertStatus(200)
+            ->assertHeader('X-RateLimit-Limit', 60)
+            ->assertHeader('X-RateLimit-Remaining', 59);
+
+        for ($request = 2; $request <= 60; $request++) {
+            $this->withToken($token)->getJson(route('project.index'))->assertStatus(200);
+        }
+
+        $this->withToken($token)->getJson(route('project.index'))->assertStatus(429);
+
+        $other = User::factory()->create()->createToken('test')->plainTextToken;
+        $this->app['auth']->forgetGuards();
+        $this->withToken($other)->getJson(route('project.index'))->assertStatus(200);
+    }
 }
