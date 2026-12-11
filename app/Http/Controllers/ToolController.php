@@ -2,22 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\IndexRequest;
 use App\Http\Resources\ToolsResource;
 use App\Services\ToolService;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class ToolController extends Controller
 {
-    private ToolService $toolService;
+    public function __construct(private readonly ToolService $toolService) {}
 
-    public function __construct(ToolService $toolService)
+    public function index(IndexRequest $request): JsonResource
     {
-        $this->toolService = $toolService;
-    }
-
-    public function index(): JsonResource
-    {
-        $tools = $this->toolService->getAll();
+        $tools = $this->toolService->getAll($request->perPage());
 
         return ToolsResource::collection($tools);
     }

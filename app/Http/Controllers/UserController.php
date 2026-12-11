@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ListUsersRequest;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
@@ -9,28 +10,16 @@ use App\Http\Resources\UsersResource;
 use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Routing\Controller;
+use Illuminate\Http\Response;
 
 class UserController extends Controller
 {
-    const FILTERS = [
-        'name',
-        'email',
-    ];
+    public function __construct(private readonly UserService $userService) {}
 
-    private UserService $userService;
-
-    public function __construct(UserService $userService)
+    public function index(ListUsersRequest $request): JsonResource
     {
-        $this->userService = $userService;
-    }
-
-    public function index(Request $request): JsonResource
-    {
-        $filters = $request->only(self::FILTERS);
-        $users = $this->userService->getAll($filters);
+        $users = $this->userService->getAll($request->filters(), $request->perPage());
 
         return UsersResource::collection($users);
     }
@@ -60,12 +49,10 @@ class UserController extends Controller
         ], 200);
     }
 
-    public function destroy(User $user): JsonResponse
+    public function destroy(User $user): Response
     {
         $this->userService->deleteUser($user);
 
-        return response()->json([
-            'message' => 'User successfully deleted',
-        ], 204);
+        return response()->noContent();
     }
 }

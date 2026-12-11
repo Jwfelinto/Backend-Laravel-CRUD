@@ -9,16 +9,11 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class ClientService
 {
-    private ClientRepositoryInterface $clientRepository;
+    public function __construct(private readonly ClientRepositoryInterface $clientRepository) {}
 
-    public function __construct(ClientRepositoryInterface $clientRepository)
+    public function getAll(array $filters, int $perPage): LengthAwarePaginator
     {
-        $this->clientRepository = $clientRepository;
-    }
-
-    public function getAll($filters): LengthAwarePaginator
-    {
-        return $this->clientRepository->all($filters);
+        return $this->clientRepository->all($filters, $perPage);
     }
 
     public function createClient(array $data): Client

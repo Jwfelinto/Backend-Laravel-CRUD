@@ -7,7 +7,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 interface UserRepositoryInterface
 {
-    public function all(?array $filters): LengthAwarePaginator;
+    public function all(array $filters, int $perPage): LengthAwarePaginator;
 
     public function save(User $user): User;
 }

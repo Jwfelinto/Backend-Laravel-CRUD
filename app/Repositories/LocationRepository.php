@@ -3,26 +3,18 @@
 namespace App\Repositories;
 
 use App\Models\Location;
-use App\Repositories\Concerns\ResolvesPerPage;
 use App\Repositories\Interfaces\LocationRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class LocationRepository implements LocationRepositoryInterface
 {
-    use ResolvesPerPage;
+    public function __construct(private readonly Location $locations) {}
 
-    private Location $locations;
-
-    public function __construct(Location $locations)
-    {
-        $this->locations = $locations;
-    }
-
-    public function all(): LengthAwarePaginator
+    public function all(int $perPage): LengthAwarePaginator
     {
 
         $query = $this->locations->query();
 
-        return $query->paginate($this->perPage(request('pagination')));
+        return $query->paginate($perPage);
     }
 }

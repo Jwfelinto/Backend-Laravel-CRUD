@@ -8,16 +8,11 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProjectService
 {
-    private ProjectRepositoryInterface $projectRepository;
+    public function __construct(private readonly ProjectRepositoryInterface $projectRepository) {}
 
-    public function __construct(ProjectRepositoryInterface $projectRepository)
+    public function getProjects(array $filters, int $perPage): LengthAwarePaginator
     {
-        $this->projectRepository = $projectRepository;
-    }
-
-    public function getProjects(?array $data): LengthAwarePaginator
-    {
-        return $this->projectRepository->all($data);
+        return $this->projectRepository->all($filters, $perPage);
     }
 
     public function createProject(array $data): Project
@@ -38,6 +33,12 @@ class ProjectService
             $project,
             $this->formatTools($data['tools'])
         );
+    }
+
+    public function deleteProject(Project $project): void
+    {
+        // project_tools rows go with it (ON DELETE CASCADE).
+        $project->delete();
     }
 
     private function formatTools(array $tools): array

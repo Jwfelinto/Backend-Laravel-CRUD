@@ -2,38 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ListProjectsRequest;
 use App\Http\Requests\ProjectRequest;
 use App\Http\Resources\ProjectResource;
 use App\Http\Resources\ProjectsResource;
 use App\Models\Project;
 use App\Services\ProjectService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Response;
 
 class ProjectController extends Controller
 {
-    private const FILTERS = [
-        'client',
-        'location',
-        'installation_type',
-        'tools',
-        'date',
-        'start_date',
-        'end_date',
-    ];
+    public function __construct(private readonly ProjectService $projectService) {}
 
-    private ProjectService $projectService;
-
-    public function __construct(ProjectService $projectService)
+    public function index(ListProjectsRequest $request): JsonResource
     {
-        $this->projectService = $projectService;
-    }
-
-    public function index(Request $request): JsonResource
-    {
-        $filters = $request->only(self::FILTERS);
-        $projects = $this->projectService->getProjects($filters);
+        $projects = $this->projectService->getProjects($request->filters(), $request->perPage());
 
         return ProjectsResource::collection($projects);
     }
@@ -65,12 +50,10 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function destroy(Project $project): JsonResponse
+    public function destroy(Project $project): Response
     {
-        $project->delete();
+        $this->projectService->deleteProject($project);
 
-        return response()->json([
-            'message' => 'Project successfully deleted!',
-        ], 204);
+        return response()->noContent();
     }
 }

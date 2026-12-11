@@ -7,15 +7,10 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class ToolService
 {
-    private ToolRepositoryInterface $toolRepository;
+    public function __construct(private readonly ToolRepositoryInterface $toolRepository) {}
 
-    public function __construct(ToolRepositoryInterface $toolRepository)
+    public function getAll(int $perPage): LengthAwarePaginator
     {
-        $this->toolRepository = $toolRepository;
-    }
-
-    public function getAll(): LengthAwarePaginator
-    {
-        return $this->toolRepository->all();
+        return $this->toolRepository->all($perPage);
     }
 }

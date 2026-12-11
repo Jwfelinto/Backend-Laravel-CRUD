@@ -80,6 +80,7 @@ A API usa tokens do **Laravel Sanctum**:
   - demais rotas: 60 requisições por minuto por usuário (ou por IP, sem login).
   - Ao estourar o limite, a resposta é `429` com o header `Retry-After`.
 - **Paginação:** as listagens aceitam `?pagination=N`, com padrão 10 e máximo 100 por página (`0` equivale ao máximo).
+- **Filtros:** os filtros das listagens são validados (por exemplo, datas no formato `AAAA-MM-DD` e `?tools=1,2,3`). Valores inválidos recebem `422` com o campo apontado.
 
 **Papéis:** usuários são comuns ou administradores (`is_admin`). Clientes, projetos e as tabelas de apoio são compartilhados entre todos os usuários autenticados. As contas seguem a `UserPolicy`:
 

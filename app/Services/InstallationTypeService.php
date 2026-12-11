@@ -7,15 +7,10 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class InstallationTypeService
 {
-    private InstallationTypeRepositoryInterface $installationRepository;
+    public function __construct(private readonly InstallationTypeRepositoryInterface $installationRepository) {}
 
-    public function __construct(InstallationTypeRepositoryInterface $installationRepository)
+    public function getAll(int $perPage): LengthAwarePaginator
     {
-        $this->installationRepository = $installationRepository;
-    }
-
-    public function getAll(): LengthAwarePaginator
-    {
-        return $this->installationRepository->all();
+        return $this->installationRepository->all($perPage);
     }
 }

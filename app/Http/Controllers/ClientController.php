@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ListClientsRequest;
 use App\Http\Requests\StoreClientRequest;
 use App\Http\Requests\UpdateClientRequest;
 use App\Http\Resources\ClientResource;
@@ -9,29 +10,16 @@ use App\Http\Resources\ClientsResource;
 use App\Models\Client;
 use App\Services\ClientService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Response;
 
 class ClientController extends Controller
 {
-    private const FILTERS = [
-        'name',
-        'email',
-        'phone',
-        'cpf_cnpj',
-    ];
+    public function __construct(private readonly ClientService $clientService) {}
 
-    private ClientService $clientService;
-
-    public function __construct(ClientService $clientService)
+    public function index(ListClientsRequest $request): JsonResource
     {
-        $this->clientService = $clientService;
-    }
-
-    public function index(Request $request): JsonResource
-    {
-        $filters = $request->only(self::FILTERS);
-        $clients = $this->clientService->getAll($filters);
+        $clients = $this->clientService->getAll($request->filters(), $request->perPage());
 
         return ClientsResource::collection($clients);
     }
@@ -63,12 +51,10 @@ class ClientController extends Controller
         ]);
     }
 
-    public function destroy(Client $client): JsonResponse
+    public function destroy(Client $client): Response
     {
         $this->clientService->deleteClient($client);
 
-        return response()->json([
-            'message' => 'Client successfully deleted!',
-        ], 204);
+        return response()->noContent();
     }
 }

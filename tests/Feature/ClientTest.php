@@ -133,7 +133,7 @@ class ClientTest extends TestCase
         $client = Client::factory()->create();
 
         $response = $this->delete("/api/clientes/{$client->id}");
-        $response->assertStatus(204);
+        $response->assertNoContent();
         $this->assertDatabaseMissing('clients', ['id' => $client->id]);
     }
 

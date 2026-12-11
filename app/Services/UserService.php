@@ -5,20 +5,16 @@ namespace App\Services;
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserService
 {
-    private UserRepositoryInterface $userRepository;
+    public function __construct(private readonly UserRepositoryInterface $userRepository) {}
 
-    public function __construct(UserRepositoryInterface $userRepository)
+    public function getAll(array $filters, int $perPage): LengthAwarePaginator
     {
-        $this->userRepository = $userRepository;
-    }
-
-    public function getAll(?array $data): LengthAwarePaginator
-    {
-        return $this->userRepository->all($data);
+        return $this->userRepository->all($filters, $perPage);
     }
 
     public function createUser(array $data): User
@@ -37,7 +33,12 @@ class UserService
 
     public function deleteUser(User $user): void
     {
-        $user->delete();
+        // Tokens point at the user through a polymorphic relation, so the
+        // database has no foreign key to cascade the delete for us.
+        DB::transaction(function () use ($user) {
+            $user->tokens()->delete();
+            $user->delete();
+        });
     }
 
     private function fillUser(User $user, array $data): User

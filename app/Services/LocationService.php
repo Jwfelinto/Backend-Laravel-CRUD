@@ -7,15 +7,10 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class LocationService
 {
-    private LocationRepositoryInterface $locationRepository;
+    public function __construct(private readonly LocationRepositoryInterface $locationRepository) {}
 
-    public function __construct(LocationRepositoryInterface $locationRepository)
+    public function getAll(int $perPage): LengthAwarePaginator
     {
-        $this->locationRepository = $locationRepository;
-    }
-
-    public function getAll(): LengthAwarePaginator
-    {
-        return $this->locationRepository->all();
+        return $this->locationRepository->all($perPage);
     }
 }
