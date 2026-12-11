@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 /**
  * Login
  */
-Route::post('/login', [AuthController::class, 'login'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login')->middleware('throttle:login');
 
 /**
  * Authenticated routes
