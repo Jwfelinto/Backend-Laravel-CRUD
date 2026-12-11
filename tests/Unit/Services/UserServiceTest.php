@@ -45,11 +45,24 @@ class UserServiceTest extends TestCase
         $this->assertTrue(Hash::check(self::DATA['password'], $user->password));
     }
 
-    private function repositoryReturningSavedUser(): UserRepositoryInterface
+    #[Test]
+    public function the_role_is_only_changed_when_is_admin_is_given(): void
     {
-        return Mockery::mock(UserRepositoryInterface::class, function (MockInterface $mock) {
+        $service = new UserService($this->repositoryReturningSavedUser(times: 3));
+
+        $this->assertFalse($service->createUser(self::DATA)->is_admin);
+
+        $admin = $service->createUser(self::DATA + ['is_admin' => true]);
+        $this->assertTrue($admin->is_admin);
+
+        $this->assertTrue($service->updateUser(self::DATA, $admin)->is_admin);
+    }
+
+    private function repositoryReturningSavedUser(int $times = 1): UserRepositoryInterface
+    {
+        return Mockery::mock(UserRepositoryInterface::class, function (MockInterface $mock) use ($times) {
             $mock->shouldReceive('save')
-                ->once()
+                ->times($times)
                 ->andReturnUsing(fn (User $user) => $user);
         });
     }

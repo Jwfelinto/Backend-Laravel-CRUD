@@ -306,4 +306,84 @@ class UserTest extends TestCase
 
         $this->assertDatabaseHas('users', ['id' => $admin->id]);
     }
+
+    #[Test]
+    public function new_users_are_regular_users_unless_an_admin_says_otherwise(): void
+    {
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $this->postJson(route('user.store'), [
+            'name' => 'Member',
+            'email' => 'member@example.com',
+            'password' => 'a-long-enough-password',
+        ])->assertStatus(201)->assertJsonPath('data.is_admin', false);
+
+        $this->postJson(route('user.store'), [
+            'name' => 'Second Admin',
+            'email' => 'admin2@example.com',
+            'password' => 'a-long-enough-password',
+            'is_admin' => true,
+        ])->assertStatus(201)->assertJsonPath('data.is_admin', true);
+
+        $this->assertDatabaseHas('users', ['email' => 'member@example.com', 'is_admin' => false]);
+        $this->assertDatabaseHas('users', ['email' => 'admin2@example.com', 'is_admin' => true]);
+    }
+
+    #[Test]
+    public function admin_can_promote_and_demote_other_users(): void
+    {
+        Sanctum::actingAs(User::factory()->admin()->create());
+        $member = User::factory()->create();
+
+        $payload = ['name' => $member->name, 'email' => $member->email, 'password' => 'a-long-enough-password'];
+
+        $this->putJson(route('user.update', $member->id), $payload + ['is_admin' => true])
+            ->assertStatus(200)
+            ->assertJsonPath('data.is_admin', true);
+        $this->assertTrue($member->fresh()->is_admin);
+
+        $this->putJson(route('user.update', $member->id), $payload + ['is_admin' => false])
+            ->assertStatus(200)
+            ->assertJsonPath('data.is_admin', false);
+        $this->assertFalse($member->fresh()->is_admin);
+    }
+
+    #[Test]
+    public function users_cannot_change_their_own_role(): void
+    {
+        $member = User::factory()->create();
+        Sanctum::actingAs($member);
+
+        $this->putJson(route('user.update', $member->id), [
+            'name' => $member->name,
+            'email' => $member->email,
+            'password' => 'a-long-enough-password',
+            'is_admin' => true,
+        ])->assertStatus(422)->assertJsonValidationErrors(['is_admin']);
+        $this->assertFalse($member->fresh()->is_admin);
+
+        $admin = User::factory()->admin()->create();
+        Sanctum::actingAs($admin);
+
+        $this->putJson(route('user.update', $admin->id), [
+            'name' => $admin->name,
+            'email' => $admin->email,
+            'password' => 'a-long-enough-password',
+            'is_admin' => false,
+        ])->assertStatus(422)->assertJsonValidationErrors(['is_admin']);
+        $this->assertTrue($admin->fresh()->is_admin);
+    }
+
+    #[Test]
+    public function updating_a_profile_without_is_admin_keeps_the_current_role(): void
+    {
+        $admin = User::factory()->admin()->create();
+        Sanctum::actingAs($admin);
+
+        $this->putJson(route('user.update', $admin->id), [
+            'name' => 'Renamed Admin',
+            'email' => $admin->email,
+            'password' => 'a-long-enough-password',
+        ])->assertStatus(200)->assertJsonPath('data.is_admin', true);
+    }
 }
