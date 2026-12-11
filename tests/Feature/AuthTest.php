@@ -142,4 +142,49 @@ class AuthTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->withToken($other)->getJson(route('project.index'))->assertStatus(200);
     }
+
+    #[Test]
+    public function login_reports_when_the_token_expires(): void
+    {
+        $this->freezeSecond();
+        config(['sanctum.expiration' => 90]);
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+
+        $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
+            ->assertStatus(200)
+            ->assertJsonPath('token_type', 'Bearer')
+            ->assertJsonPath('expires_at', now()->addMinutes(90)->toIso8601String());
+
+        $this->assertEquals(now()->addMinutes(90), $user->tokens()->first()->expires_at);
+    }
+
+    #[Test]
+    public function tokens_stop_working_once_they_expire(): void
+    {
+        config(['sanctum.expiration' => 60]);
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+        $token = $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
+            ->json('access_token');
+
+        $this->travel(59)->minutes();
+        $this->withToken($token)->getJson(route('project.index'))->assertStatus(200);
+
+        $this->travel(2)->minutes();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson(route('project.index'))->assertStatus(401);
+    }
+
+    #[Test]
+    public function tokens_never_expire_when_expiration_is_disabled(): void
+    {
+        config(['sanctum.expiration' => null]);
+        $user = User::factory()->create(['password' => self::PASSWORD]);
+
+        $response = $this->postJson(route('login'), ['email' => $user->email, 'password' => self::PASSWORD])
+            ->assertStatus(200)
+            ->assertJsonPath('expires_at', null);
+
+        $this->travel(1)->years();
+        $this->withToken($response->json('access_token'))->getJson(route('project.index'))->assertStatus(200);
+    }
 }
